@@ -105,23 +105,13 @@ class _ExploreState extends State<Explore> {
               'Bawa pulang temuan dari ${thresholds[area] - g.bond} perjalanan lagi untuk membuka wilayah ini.',
             ),
             gap,
-            ActionBtn(
-              'Ke Kebun Embun',
-              () => setState(() => area = 0),
-            ),
+            ActionBtn('Ke Kebun Embun', () => setState(() => area = 0)),
           ] else ...[
             meter(count, 6),
             gap,
-            ActionBtn(
-              'Jelajah dari rumah',
-              () => g.start(area),
-            ),
+            ActionBtn('Jelajah dari rumah', () => g.start(area)),
             const SizedBox(height: 10),
-            ActionBtn(
-              'Jalan bersama',
-              startWalk,
-              alt: true,
-            ),
+            ActionBtn('Jalan bersama', startWalk, alt: true),
             small,
             const Text(
               'Buka petak di rumah atau dapatkan satu benda tiap $stepsPerFind langkah.',
@@ -295,10 +285,7 @@ class _ExploreState extends State<Explore> {
       heading(
         areas[t.zone],
         sub: t.paused ? 'Dijeda' : t.mode,
-        end: label(
-          '$count / $maxFinds',
-          color: mist,
-        ),
+        end: label('$count / $maxFinds', color: mist),
       ),
       if (t.paused || t.walking) ...[scene(t.zone), gap],
       if (t.paused) ...[
@@ -387,10 +374,7 @@ class _ExploreState extends State<Explore> {
             },
           ),
         if (!t.paused && !guided)
-          TextButton(
-            onPressed: g.pause,
-            child: const Text('Jeda'),
-          ),
+          TextButton(onPressed: g.pause, child: const Text('Jeda')),
       ],
       if (!guided || t.paused)
         TextButton(
@@ -503,15 +487,11 @@ class _ExploreState extends State<Explore> {
           }
         }),
         small,
-        ActionBtn(
-          'Baca kenangan',
-          () async {
-            if (await g.dismiss() && mounted) {
-              read(context, g, t, widget.go);
-            }
-          },
-          alt: true,
-        ),
+        ActionBtn('Baca kenangan', () async {
+          if (await g.dismiss() && mounted) {
+            read(context, g, t, widget.go);
+          }
+        }, alt: true),
         TextButton(
           onPressed: () async {
             if (await g.dismiss()) {
