@@ -39,7 +39,7 @@ void main() {
     expect((await const StepSource().read()).$3, false);
     await t.pumpWidget(Nemu(h));
     await t.pump();
-    expect(find.text('Lanjutkan panduan'), findsOneWidget);
+    expect(find.text('lanjutkan panduan'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     await h.readStory(h.history.single);
     for (var i = 0; i < 2; i++) {

@@ -70,30 +70,34 @@ class RoomPainter extends CustomPainter {
     final glass = light.neon;
     final steel = titanium.toARGB32();
     final rim = silver.toARGB32();
-    // A curved cabin with a panoramic window, an illuminated deck and built-in furniture.
+    // Bevelled cabin walls frame the window and the display shelves.
     final hull = Path()
       ..moveTo(2, 86)
       ..lineTo(2, 46)
-      ..cubicTo(2, -4, 178, -4, 178, 46)
+      ..lineTo(30, 10)
+      ..lineTo(150, 10)
+      ..lineTo(178, 46)
       ..lineTo(178, 86)
-      ..cubicTo(178, 151, 2, 151, 2, 86)
+      ..lineTo(142, 134)
+      ..lineTo(38, 134)
       ..close();
     a.path(hull, frame, 3.4);
-    a.wash(hull, night ? 0xff656471 : ivory, night ? 0xff37363e : steel);
+    a.wash(hull, night ? 0xff61666e : ivory, night ? 0xff35383e : steel);
     final window = Path()
-      ..moveTo(9, 69)
+      ..moveTo(9, 64)
       ..lineTo(9, 48)
-      ..cubicTo(9, 3, 102, 8, 102, 24)
+      ..lineTo(34, 17)
+      ..lineTo(102, 17)
       ..lineTo(102, 64)
-      ..quadraticBezierTo(40, 61, 9, 69)
+      ..lineTo(9, 64)
       ..close();
     a.path(window, frame, 3.6);
     a.wash(window, light.zenith, light.horizon);
     c.save();
     c.clipPath(window);
-    a.glow(40, 37, 26, 0xbffff7c7);
+    a.glow(40, 37, 26, 0xbfffffff);
     a.oval(40, 37, 8, 8, ivory);
-    if (night) a.oval(43, 34, 7, 7, 0xff725886);
+    if (night) a.oval(43, 34, 7, 7, 0xff454951);
     a.path(
       Path()
         ..moveTo(6, 54)
@@ -112,11 +116,11 @@ class RoomPainter extends CustomPainter {
     );
     for (final x in [19.0, 24.0, 80.0, 88.0, 94.0]) {
       final h = x == 88 ? 22.0 : 15.0;
-      a.box(x, 67 - h, 5, h + 4, 2, frame);
+      a.box(x, 67 - h, 5, h + 4, 0, frame);
       a.line(x + 2, 70 - h, x + 2, 65, glass, .6);
     }
     for (final x in [21.0, 74.0]) {
-      a.line(x, 14, x, 69, frame, 2);
+      a.line(x, 17, x, 64, frame, 2);
     }
     a.line(61, 11, 31, 68, 0x33ffffff, 6);
     a.line(71, 11, 41, 68, 0x33ffffff, 2);
@@ -132,17 +136,17 @@ class RoomPainter extends CustomPainter {
     );
     a.line(155, 57, 166, 57, glass, 1.3);
     a.oval(171, 62, 1.45, 1.45, glass);
-    a.box(25, 63, 53, 4, 2, frame);
+    a.box(25, 63, 53, 4, 0, frame);
     a.line(28, 64, 74, 64, glass, .9);
     // Cabinet, reading lamp and wall display.
-    a.box(113, 25, 30, 34, 8, frame);
-    a.box(115, 27, 26, 30, 6, light.secondary);
+    a.box(113, 25, 30, 34, 0, frame);
+    a.box(115, 27, 26, 30, 0, light.secondary);
     if (objects[3] == null) a.star(128, 42, 5, glass);
-    a.line(108, 11, 108, 24, frame, 1);
-    a.glow(108, 29, 18, 0xcfffce75);
-    a.box(103, 23, 10, 7, 3, frame);
+    a.line(108, 10, 108, 24, frame, 1);
+    a.glow(108, 29, 18, 0xcfffffff);
+    a.box(103, 23, 10, 7, 0, frame);
     a.line(104, 29, 112, 29, ivory, 2);
-    a.box(144, 51, 26, 3, 1.5, frame);
+    a.box(144, 51, 26, 3, 0, frame);
     for (int i = 0; i < 4; i++) {
       a.box(
         146 + i * 5.0,
@@ -154,11 +158,11 @@ class RoomPainter extends CustomPainter {
       );
     }
     a.oval(90, 101, 86, 32, frame);
-    a.oval(90, 98, 86, 31, night ? 0xff504859 : 0xff68717a);
+    a.oval(90, 98, 86, 31, night ? 0xff494e55 : 0xff68717a);
     a.wash(
       Path()..addOval(const Rect.fromLTWH(9, 70, 162, 56)),
-      night ? 0xff666575 : ivory,
-      night ? 0xff3d3c45 : 0xffa3aab4,
+      night ? 0xff656a73 : ivory,
+      night ? 0xff3c4148 : 0xffa3aab4,
     );
     a.oval(90, 98, 85, 31, glass, 1.2);
     a.oval(95, 105, 40, 16, frame);
@@ -171,27 +175,27 @@ class RoomPainter extends CustomPainter {
     a.glow(95, 103, 30, light.beam(77));
     a.oval(95, 104, 33, 12, light.beam(140), .7);
     // Bed pod.
-    a.oval(34, 100, 26, 6, 0x35021e2d);
-    a.box(10, 77, 46, 24, 10, frame);
-    a.box(11, 75, 44, 20, 10, ivory);
-    a.box(15, 77, 14, 14, 6, rim);
-    a.box(28, 75, 27, 20, 8, light.primary);
+    a.oval(34, 100, 26, 6, 0x3525282e);
+    a.box(10, 77, 46, 24, 0, frame);
+    a.box(11, 75, 44, 20, 0, ivory);
+    a.box(15, 77, 14, 14, 0, rim);
+    a.box(28, 75, 27, 20, 0, light.primary);
     a.line(32, 78, 32, 92, glass, 1.4);
     a.star(43, 84, 5, ivory);
     a.star(49, 88, 2, ivory);
     // Desk.
-    a.oval(137, 100, 23, 5, 0x35021e2d);
-    a.box(119, 82, 35, 18, 5, frame);
-    a.box(122, 85, 29, 10, 3, steel);
+    a.oval(137, 100, 23, 5, 0x3525282e);
+    a.box(119, 82, 35, 18, 0, frame);
+    a.box(122, 85, 29, 10, 0, steel);
     a.line(133, 88, 141, 88, glass, 1.2);
-    a.box(116, 80, 41, 6, 3, frame);
+    a.box(116, 80, 41, 6, 0, frame);
     a.line(118, 81, 155, 81, rim, 2);
     a.item(2, const Rect.fromLTWH(155, 63, 20, 27));
     for (final (slot, id) in objects.indexed) {
       if (id == null) continue;
       final rect = RoomLayout.bounds(id);
       if (slot != 3) {
-        a.oval(rect.center.dx, rect.bottom, rect.width * .55, 1.5, 0x55122628);
+        a.oval(rect.center.dx, rect.bottom, rect.width * .55, 1.5, 0x5525282e);
       }
       if (id == 8) a.glow(rect.center.dx, rect.center.dy, 16, 0xaaffc750);
       a.item(id, rect);
@@ -243,8 +247,8 @@ class Landscape extends CustomPainter {
       light.zenith,
       light.horizon,
     );
-    a.glow(121, 28, 35, 0xbbfff2bc);
-    a.oval(121, 28, 13, 13, 0xfffffad5);
+    a.glow(121, 28, 35, 0xbbffffff);
+    a.oval(121, 28, 13, 13, 0xfff5f6f8);
     a.path(
       Path()
         ..moveTo(0, 44)
@@ -252,7 +256,7 @@ class Landscape extends CustomPainter {
         ..quadraticBezierTo(126, 8, 180, 39)
         ..lineTo(180, 90)
         ..lineTo(0, 90),
-      0x66438079,
+      0x6642474e,
     );
     if (zone == 2) {
       for (final (x, h) in [
@@ -266,16 +270,16 @@ class Landscape extends CustomPainter {
         (151.0, 55.0),
         (166.0, 30.0),
       ]) {
-        a.box(x, 66 - h, 17, h, 5, light.ink);
-        a.line(x + 5, 72 - h, x + 5, 62, 0xffffb354, 1.4);
-        a.line(x + 9, 72 - h, x + 9, 63, 0xffdf9289, .7);
+        a.box(x, 66 - h, 17, h, 0, light.ink);
+        a.line(x + 5, 72 - h, x + 5, 62, 0xfff5f6f8, 1.4);
+        a.line(x + 9, 72 - h, x + 9, 63, 0xffcbd0d6, .7);
       }
     } else if (zone == 1) {
-      a.box(-2, 39, 184, 55, 0, 0xff2bacae);
+      a.box(-2, 39, 184, 55, 0, 0xff808892);
       a.item(5, const Rect.fromLTWH(30, 18, 32, 29));
       for (final x in [7.0, 32.0, 78.0, 124.0, 153.0]) {
-        a.line(x, 49, x + 14, 49, 0xff9bfafa, 1);
-        a.line(x + 7, 53, x + 25, 53, 0xffa7ffef, .7);
+        a.line(x, 49, x + 14, 49, 0xfff5f6f8, 1);
+        a.line(x + 7, 53, x + 25, 53, 0xffdfe2e6, .7);
       }
     } else {
       for (final (x, y) in [
@@ -286,8 +290,8 @@ class Landscape extends CustomPainter {
         (172.0, 21.0),
       ]) {
         a.line(x, y, x, 70, light.ink, 3);
-        a.oval(x, y, 16, 19, 0xff127960);
-        a.oval(x - 4, y - 4, 12, 14, 0xff42b675);
+        a.oval(x, y, 16, 19, 0xff555c66);
+        a.oval(x - 4, y - 4, 12, 14, 0xff8c939d);
       }
     }
     a.path(
@@ -296,10 +300,10 @@ class Landscape extends CustomPainter {
         ..quadraticBezierTo(92, 69, 180, 52)
         ..lineTo(180, 90)
         ..lineTo(0, 90),
-      [0xff8cce76, 0xffffd69e, 0xff85455d][zone],
+      [0xffb9c0c9, 0xffd9dde3, 0xff5c626b][zone],
     );
-    a.oval(90, 77, 35, 7, 0x77052d38);
-    a.oval(90, 77, 35, 7, 0xffbeffdc, 1);
+    a.oval(90, 77, 35, 7, 0x7725282e);
+    a.oval(90, 77, 35, 7, 0xfff5f6f8, 1);
     for (final x in [12.0, 36.0, 134.0, 157.0]) {
       a.item([0, 4, 8][zone], Rect.fromLTWH(x, 57, 16, 19));
     }

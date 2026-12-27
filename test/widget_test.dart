@@ -47,12 +47,29 @@ void main() {
     t.view.resetViewInsets();
     await t.pump();
     expect(g.name, 'ABCDEFGHIJKLMNOP');
-    expect(find.text('Pagi'), findsOneWidget);
+    expect(find.text('pagi'), findsOneWidget);
     await g.motion();
     date = DateTime(2026, 1, 1, 22);
     await t.pump(const Duration(minutes: 1));
-    expect(find.text('Malam'), findsOneWidget);
+    expect(find.text('malam'), findsOneWidget);
     expect(t.takeException(), isNull);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('settings toggle and name dialog keep their actions', (t) async {
+    final game = Game(Memory(), sensor: FakeSteps());
+    await game.rename('Mochi');
+    await game.skip();
+    await t.pumpWidget(Nemu(game));
+    await tap(t, find.text('setelan'));
+    await tap(t, find.text('kurangi gerakan'));
+    expect(game.quiet, isTrue);
+    expect(find.text('aktif'), findsOneWidget);
+    await tap(t, find.text('nama teman'));
+    await t.enterText(find.byType(TextField), 'Kiko');
+    await tap(t, find.text('simpan'));
+    expect(game.name, 'Kiko');
+    expect(find.text('kiko'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
@@ -68,8 +85,8 @@ void main() {
     await g.rename('Mochi');
     await g.skip();
     await t.pumpWidget(Nemu(g));
-    await tap(t, find.text('Jelajah'));
-    await tap(t, find.byTooltip('Perbesar peta'));
+    await tap(t, find.text('jelajah'));
+    await tap(t, find.byTooltip('perbesar peta'));
     expect(find.byType(InteractiveViewer), findsOneWidget);
     await tap(
       t,
@@ -79,8 +96,8 @@ void main() {
       ),
     );
     expect(find.byType(InteractiveViewer), findsNothing);
-    expect(find.text('TERKUNCI'), findsOneWidget);
-    expect(find.text('Jelajah dari rumah'), findsNothing);
+    expect(find.text('terkunci'), findsOneWidget);
+    expect(find.text('jelajah dari rumah'), findsNothing);
     expect(g.active, isNull);
     for (int i = 0; i < 2; i++) {
       await g.start(0);
@@ -90,9 +107,9 @@ void main() {
     }
     await t.pump();
     await tap(t, find.byKey(const ValueKey('site-2')));
-    expect(find.text('TERKUNCI'), findsOneWidget);
+    expect(find.text('terkunci'), findsOneWidget);
     await tap(t, find.byKey(const ValueKey('site-1')));
-    await tap(t, find.text('Jelajah dari rumah'));
+    await tap(t, find.text('jelajah dari rumah'));
     expect(g.active!.zone, 1);
     expect(t.takeException(), isNull);
     await t.pumpWidget(const SizedBox());
@@ -105,29 +122,29 @@ void main() {
       final g = Game(Memory(), sensor: FakeSteps());
       await t.pumpWidget(Nemu(g));
       for (final action in [
-        'Mulai berteman',
-        'Coba bersama Mochi',
-        'Jelajah dari rumah',
+        'mulai berteman',
+        'coba bersama mochi',
+        'jelajah dari rumah',
       ]) {
         await tap(t, find.text(action));
       }
-      await tap(t, find.bySemanticsLabel('Buka petak kuning'));
+      await tap(t, find.bySemanticsLabel('buka petak berbintang'));
       for (final action in [
-        'Bawa pulang',
-        'Taruh di jendela',
-        'Baca kenangan',
+        'bawa pulang',
+        'taruh di jendela',
+        'baca kenangan',
       ]) {
         await tap(t, find.text(action));
       }
       expect(g.guide, -2);
       expect(g.collection.length, 1);
-      await tap(t, find.text('Kembali ke kamar'));
-      for (final tab in ['Tas', 'Dunia', 'Jurnal', 'Jelajah', 'Rumah']) {
+      await tap(t, find.text('kembali ke kamar'));
+      for (final tab in ['tas', 'dunia', 'jurnal', 'jelajah', 'rumah']) {
         await tap(t, find.text(tab));
       }
-      await tap(t, find.byTooltip('Pengaturan'));
-      await tap(t, find.text('Cara bermain'));
-      expect(find.text('Bunga di jendela'), findsOneWidget);
+      await tap(t, find.byTooltip('pengaturan'));
+      await tap(t, find.text('cara bermain'));
+      expect(find.text('bunga di jendela'), findsOneWidget);
       expect(g.bond, 1);
       expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox());
@@ -144,8 +161,8 @@ void main() {
     await g.accept();
     await g.start(0);
     await t.pumpWidget(Nemu(g));
-    await tap(t, find.text('Lanjutkan panduan'));
-    await tap(t, find.text('Lewati panduan'));
+    await tap(t, find.text('lanjutkan panduan'));
+    await tap(t, find.text('lewati panduan'));
     expect(g.active, isNotNull);
     expect(g.guide, -1);
     expect(t.takeException(), isNull);

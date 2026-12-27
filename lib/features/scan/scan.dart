@@ -22,7 +22,7 @@ Future<void> openScanner(BuildContext context, Game game) async {
   if (saved == true && context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Sudah di Tas. Buka Tas untuk menghias kamar.'),
+        content: Text('sudah di tas. buka tas untuk menghias kamar.'),
       ),
     );
   }
@@ -89,7 +89,7 @@ class _ScannerState extends State<Scanner> {
     try {
       await task();
     } catch (_) {
-      error = 'Belum berhasil. Coba lagi atau foto ulang.';
+      error = 'belum berhasil. coba lagi atau foto ulang.';
     } finally {
       if (mounted) setState(() => waiting = false);
     }
@@ -127,18 +127,18 @@ class _ScannerState extends State<Scanner> {
     cut = result;
     preview = cut.preview();
     guesses = names;
-    object.text = names.first ?? '';
+    object.text = names.first?.toLowerCase() ?? '';
     restore = !cut.mask.contains(1);
     stage = _Stage.confirm;
   });
   Future<void> confirmObject() => process(() async {
     if (object.text.trim().isEmpty) {
-      error = 'Isi nama benda dulu, ya.';
+      error = 'isi nama benda dulu, ya.';
       return;
     }
     final details = observe(cut);
     if (details == null) {
-      error = 'Potongan kosong. Gunakan kuas Pulihkan pada benda.';
+      error = 'potongan kosong. gunakan kuas pulihkan pada benda.';
       return;
     }
     features = details;
@@ -186,7 +186,7 @@ class _ScannerState extends State<Scanner> {
 
   void save() => process(() async {
     if (label.text.trim().isEmpty) {
-      error = 'Beri nama temuanmu dulu.';
+      error = 'beri nama temuanmu dulu.';
       return;
     }
     final pin = await anchor;
@@ -194,7 +194,7 @@ class _ScannerState extends State<Scanner> {
     final info = suggest(object.text, features.shape);
     final text = note.text.trim();
     final story =
-        '${text.isEmpty ? "" : "$text\n\n"}Aku suka warna $color pada ${object.text.trim().toLowerCase()} ini. ${accent == null ? "" : "Ada sentuhan $accent juga. "}Sekarang kita bisa menyimpannya di kamar.';
+        '${text.isEmpty ? "" : "$text\n\n"}aku suka warna $color pada ${object.text.trim().toLowerCase()} ini. ${accent == null ? "" : "ada sentuhan $accent juga. "}sekarang kita bisa menyimpannya di kamar.';
     final item = Keepsake.scan({
       'id': id,
       'time': time,
@@ -218,7 +218,7 @@ class _ScannerState extends State<Scanner> {
     if (await g.collect(item)) {
       if (mounted) Navigator.pop(context, true);
     } else {
-      error = 'Belum tersimpan. Ketuk Bawa pulang lagi.';
+      error = 'belum tersimpan. ketuk bawa pulang lagi.';
     }
   });
   void retake() => setState(() {
@@ -236,12 +236,12 @@ class _ScannerState extends State<Scanner> {
       canPop: !waiting,
       child: Scaffold(
         appBar: AppBar(
-          title: Text('Scan Benda', style: title(22)),
+          title: Text('scan benda', style: title(22)),
           automaticallyImplyLeading: false,
           actions: [
             TextButton(
               onPressed: waiting ? null : () => Navigator.pop(context),
-              child: const Text('Batal'),
+              child: const Text('batal'),
             ),
           ],
         ),
@@ -269,10 +269,10 @@ class _ScannerState extends State<Scanner> {
                       if (stage == _Stage.confirm) ...confirmation(),
                       if (stage == _Stage.card) ...card(),
                       if (error != null)
-                        Text(error!, style: const TextStyle(color: red)),
+                        Text(error!, style: const TextStyle(color: char)),
                       TextButton(
                         onPressed: retake,
-                        child: const Text('Foto ulang'),
+                        child: const Text('foto ulang'),
                       ),
                     ], id: stage.name),
             ),
@@ -284,7 +284,7 @@ class _ScannerState extends State<Scanner> {
 
   List<Widget> cropWidgets() => [
     const Text(
-      'Geser bingkai ke satu benda. Sisakan sedikit latar di semua sisinya.',
+      'geser bingkai ke satu benda. sisakan sedikit latar di semua sisinya.',
       style: bold,
     ),
     gap,
@@ -308,7 +308,7 @@ class _ScannerState extends State<Scanner> {
                     rect: region(box.maxWidth, box.maxHeight),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        border: Border.all(color: mint, width: 3),
+                        border: Border.all(color: milk, width: 3),
                         boxShadow: const [
                           BoxShadow(
                             color: Color(0x88000000),
@@ -332,19 +332,19 @@ class _ScannerState extends State<Scanner> {
       max: 1,
       onChanged: (v) => setState(() => zoom = v),
     ),
-    ActionBtn('Kenali benda', analyze),
+    ActionBtn('kenali benda', analyze),
   ];
 
   List<Widget> confirmation() => [
     Text(
       guesses.first == null
-          ? '${g.name} belum yakin. Ini benda apa?'
-          : '${g.name} · Kayaknya ini ${guesses.first!.toLowerCase()}. Betul?',
+          ? '${g.name.toLowerCase()} belum yakin. ini benda apa?'
+          : '${g.name.toLowerCase()} · kayaknya ini ${guesses.first!.toLowerCase()}. betul?',
       style: title(20),
     ),
     small,
     const Text(
-      'Pilih benda dan periksa namanya. Bentuk dan warna yang terang jadi acuan untuk gambar baru.',
+      'pilih benda dan periksa namanya. bentuk dan warna yang terang jadi acuan untuk gambar baru.',
     ),
     small,
     AspectRatio(
@@ -377,13 +377,13 @@ class _ScannerState extends State<Scanner> {
     ),
     small,
     Segments(
-      const ['Hapus', 'Pulihkan'],
+      const ['hapus', 'pulihkan'],
       restore ? 1 : 0,
       (i) => setState(() => restore = i == 1),
     ),
     TextButton(
       onPressed: () => setState(() => stage = _Stage.crop),
-      child: const Text('Atur ulang bingkai'),
+      child: const Text('atur ulang bingkai'),
     ),
     if (guesses.choices.length > 1 ||
         guesses.first == null && guesses.choices.isNotEmpty)
@@ -391,7 +391,10 @@ class _ScannerState extends State<Scanner> {
         spacing: 6,
         children: [
           for (final name in guesses.choices)
-            ActionChip(label: Text(name), onPressed: () => object.text = name),
+            ActionChip(
+              label: Text(name.toLowerCase()),
+              onPressed: () => object.text = name.toLowerCase(),
+            ),
         ],
       ),
     small,
@@ -399,20 +402,20 @@ class _ScannerState extends State<Scanner> {
       controller: object,
       maxLength: 32,
       decoration: InputDecoration(
-        labelText: guesses.first == null ? 'Nama benda' : 'Koreksi nama',
+        labelText: guesses.first == null ? 'nama benda' : 'koreksi nama',
       ),
     ),
     ActionBtn(
-      guesses.first == null ? 'Gambar ulang' : 'Betul, gambar ulang',
+      guesses.first == null ? 'gambar ulang' : 'betul, gambar ulang',
       confirmObject,
     ),
     if (guesses.first == null)
       TextButton(
         onPressed: () {
-          object.text = 'Benda';
+          object.text = 'benda';
           confirmObject();
         },
-        child: const Text('Gambar dari bentuk tanpa nama'),
+        child: const Text('gambar dari bentuk tanpa nama'),
       ),
   ];
 
@@ -420,7 +423,7 @@ class _ScannerState extends State<Scanner> {
     final info = suggest(object.text, features.shape);
     return [
       heading(
-        'Kamu nemu sesuatu!',
+        'kamu nemu sesuatu!',
         sub:
             '${info.category} · $color${accent == null ? "" : " dan $accent"} · ${features.shape}',
       ),
@@ -428,7 +431,7 @@ class _ScannerState extends State<Scanner> {
       small,
       if (symbol != null) ...[
         Segments(
-          const ['Gaya Nemu', 'Ikuti siluet'],
+          const ['gaya nemu', 'ikuti siluet'],
           followShape ? 1 : 0,
           (i) => setState(() {
             followShape = i == 1;
@@ -437,10 +440,10 @@ class _ScannerState extends State<Scanner> {
         gap,
       ],
       if (motif == Motif.mouse) ...[
-        section('Jenis tetikus'),
+        section('jenis tetikus'),
         small,
         Segments(
-          const ['Dari foto', 'Nirkabel', 'Berkabel'],
+          const ['dari foto', 'nirkabel', 'berkabel'],
           cable == null
               ? 0
               : cable == 0
@@ -451,10 +454,10 @@ class _ScannerState extends State<Scanner> {
           }),
         ),
       ] else if (motif == Motif.glasses) ...[
-        section('Bentuk lensa'),
+        section('bentuk lensa'),
         small,
         Segments(
-          const ['Dari foto', 'Bulat', 'Kotak'],
+          const ['dari foto', 'bulat', 'kotak'],
           lensShape == null
               ? 0
               : lensShape == 0
@@ -465,10 +468,10 @@ class _ScannerState extends State<Scanner> {
           }),
         ),
         small,
-        section('Bingkai'),
+        section('bingkai'),
         small,
         Segments(
-          const ['Dari foto', 'Tipis', 'Tebal'],
+          const ['dari foto', 'tipis', 'tebal'],
           rimWidth == null
               ? 0
               : rimWidth == 0
@@ -479,9 +482,9 @@ class _ScannerState extends State<Scanner> {
           }),
         ),
       ] else if (motif == null) ...[
-        section('Bayangan'),
+        section('bayangan'),
         Segments(
-          const ['Lembut', 'Tegas'],
+          const ['lembut', 'tegas'],
           shaded ? 1 : 0,
           (i) => setState(() {
             shaded = i == 1;
@@ -489,25 +492,25 @@ class _ScannerState extends State<Scanner> {
         ),
         small,
         const Text(
-          'Ilustrasi ini mengikuti siluet dan letak warna pada benda. Kamu bisa memperbaiki potongan untuk mengubah hasilnya.',
+          'ilustrasi ini mengikuti siluet dan letak warna pada benda. kamu bisa memperbaiki potongan untuk mengubah hasilnya.',
         ),
       ],
       gap,
       TextField(
         controller: label,
         maxLength: 48,
-        decoration: const InputDecoration(labelText: 'Nama kenangan'),
+        decoration: const InputDecoration(labelText: 'nama kenangan'),
       ),
       TextField(
         controller: note,
         maxLength: 180,
         maxLines: 2,
         decoration: const InputDecoration(
-          labelText: 'Catatan kecil (opsional)',
+          labelText: 'catatan kecil (opsional)',
         ),
       ),
       Text(
-        'Saran ${g.name} · ${slots[info.slot]}${info.match == null ? "" : " seperti ${items[info.match!]}"}',
+        'saran ${g.name.toLowerCase()} · ${slots[info.slot]}${info.match == null ? "" : " seperti ${items[info.match!]}"}',
         style: bold,
       ),
       Wrap(
@@ -515,6 +518,7 @@ class _ScannerState extends State<Scanner> {
         children: [
           for (final (i, name) in slots.indexed)
             ChoiceChip(
+              showCheckmark: false,
               label: Text(name),
               selected: i == slot,
               onSelected: (_) => setState(() => slot = i),
@@ -522,10 +526,10 @@ class _ScannerState extends State<Scanner> {
         ],
       ),
       gap,
-      ActionBtn('Bawa pulang', save),
+      ActionBtn('bawa pulang', save),
       TextButton(
         onPressed: () => setState(() => stage = _Stage.confirm),
-        child: const Text('Koreksi nama atau bentuk'),
+        child: const Text('koreksi nama atau bentuk'),
       ),
     ];
   }

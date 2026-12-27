@@ -125,15 +125,15 @@ void main() {
       preview(roomKey.currentContext!, g, g.collection.last, (_) {});
       await t.pump();
       await t.pump(const Duration(milliseconds: 550));
-      await t.ensureVisible(find.text('Saat ini'));
+      await t.ensureVisible(find.text('saat ini'));
       await t.pump();
-      await t.tap(find.text('Saat ini'));
+      await t.tap(find.text('saat ini'));
       await t.pump();
       expect(
         t.widgetList<Room>(find.byType(Room)).where((r) => r.preview != null),
         isEmpty,
       );
-      await t.tap(find.text('Pratinjau'));
+      await t.tap(find.text('pratinjau'));
       await t.pump();
       expect(
         t.widgetList<Room>(find.byType(Room)).where((r) => r.preview != null),

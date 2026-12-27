@@ -67,13 +67,13 @@ class WalkService : Service(), SensorEventListener, LocationListener {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
             if (Build.VERSION.SDK_INT >= 26) {
                 getSystemService(NotificationManager::class.java).createNotificationChannel(
-                    NotificationChannel(channel, "Jalan bersama", NotificationManager.IMPORTANCE_LOW))
+                    NotificationChannel(channel, "jalan bersama", NotificationManager.IMPORTANCE_LOW))
             }
             val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, channel) else Notification.Builder(this)
-            builder.setSmallIcon(R.drawable.nemu).setContentTitle("Nemu · Jalan bersama")
-                .setContentText(if (gps) "Merekam rute GPS · Ketuk untuk melihat jalur" else "Menghitung langkah")
-                .setOngoing(true).setContentIntent(open).addAction(0, "Jeda", action(1, "pause"))
-            if (gps) builder.addAction(0, "Selesai", action(2, "finish"))
+            builder.setSmallIcon(R.drawable.nemu).setContentTitle("nemu · jalan bersama")
+                .setContentText(if (gps) "merekam rute gps · ketuk untuk melihat jalur" else "menghitung langkah")
+                .setOngoing(true).setContentIntent(open).addAction(0, "jeda", action(1, "pause"))
+            if (gps) builder.addAction(0, "selesai", action(2, "finish"))
             if (Build.VERSION.SDK_INT >= 29) {
                 var types = if (gps) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
                 if (Build.VERSION.SDK_INT >= 34 && sensor != null) {

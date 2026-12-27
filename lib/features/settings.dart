@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' as ios;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/game.dart';
@@ -10,7 +9,7 @@ class Settings extends StatelessWidget {
   final Game g;
   final ValueChanged<int> go;
   Future<void> rename(BuildContext ctx) async {
-    final name = await ios.showCupertinoDialog<String>(
+    final name = await showDialog<String>(
       context: ctx,
       builder: (_) => _NameDialog(g.name),
     );
@@ -22,68 +21,71 @@ class Settings extends StatelessWidget {
   @override
   Widget build(BuildContext context) => listPage([
     heading(
-      'Pengaturan',
-      end: IconButton(
-        onPressed: () => go(0),
-        tooltip: 'Kembali',
-        icon: const Icon(Icons.close),
-      ),
+      'pengaturan',
+      end: TextButton(onPressed: () => go(0), child: const Text('kembali')),
     ),
-    section('Permainan'),
+    section('permainan'),
     small,
     CardBox(
       Column(
         children: [
           ListTile(
-            title: const Text('Cara bermain'),
-            trailing: const Icon(ios.CupertinoIcons.chevron_right, size: 17),
+            title: const Text('cara bermain'),
             onTap: () => showHelp(context),
           ),
           const Divider(height: 1),
           ListTile(
-            title: const Text('Nama teman'),
-            subtitle: Text(g.name),
-            trailing: const Icon(ios.CupertinoIcons.chevron_right, size: 17),
+            title: const Text('nama teman'),
+            subtitle: Text(g.name.toLowerCase()),
             onTap: () => rename(context),
           ),
           const Divider(height: 1),
-          ListTile(
-            title: const Text('Kurangi gerakan'),
-            trailing: ios.CupertinoSwitch(
-              value: g.quiet,
-              activeTrackColor: accent,
-              onChanged: (_) => g.motion(),
+          Semantics(
+            toggled: g.quiet,
+            child: ListTile(
+              title: const Text('kurangi gerakan'),
+              trailing: Container(
+                color: g.quiet ? char : mist,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
+                child: Text(
+                  g.quiet ? 'aktif' : 'nonaktif',
+                  style: title(13).copyWith(color: g.quiet ? milk : char),
+                ),
+              ),
+              onTap: g.motion,
             ),
-            onTap: g.motion,
           ),
         ],
       ),
       padding: EdgeInsets.zero,
     ),
     gap,
-    section('Data lokal'),
+    section('data lokal'),
     small,
     CardBox(
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Privasi', style: title(22)),
+          Text('privasi', style: title(22)),
           small,
           const Text(
-            'Kamar, jurnal, dan perjalanan tersimpan di HP ini. Menghapus aplikasi juga menghapus kenanganmu. GPS hanya aktif saat kamu merekam rute, juga di layar terkunci. OpenStreetMap menerima IP dan area peta yang ditampilkan. Hapus jalur dan penanda lewat Jurnal. Foto diproses di HP, hanya siluet, warna, pilihan ilustrasi dan catatan yang disimpan.',
+            'kamar, jurnal, dan perjalanan tersimpan di hp ini. menghapus aplikasi juga menghapus kenanganmu. gps hanya aktif saat kamu merekam rute, juga di layar terkunci. openstreetmap menerima ip dan area peta yang ditampilkan. hapus jalur dan penanda lewat jurnal. foto diproses di hp, hanya siluet, warna, pilihan ilustrasi dan catatan yang disimpan.',
           ),
           TextButton(
             onPressed: () async {
               if (await confirm(
                 context,
-                'Hapus semua data?',
-                'Semua perjalanan, benda, dan teman akan dihapus permanen dari HP ini.',
-                'Hapus semua',
+                'hapus semua data?',
+                'semua perjalanan, benda, dan teman akan dihapus permanen dari hp ini.',
+                'hapus semua',
               )) {
                 if (await g.reset()) await clearMapCache();
               }
             },
-            child: const Text('Hapus semua data', style: TextStyle(color: red)),
+            child: const Text('hapus semua data', style: danger),
           ),
         ],
       ),
@@ -91,8 +93,8 @@ class Settings extends StatelessWidget {
     gap,
     TextButton(
       onPressed: () =>
-          showLicensePage(context: context, applicationName: 'Nemu'),
-      child: const Text('Lisensi aplikasi dan font'),
+          showLicensePage(context: context, applicationName: 'nemu'),
+      child: const Text('lisensi aplikasi dan font'),
     ),
   ]);
 }
@@ -113,11 +115,13 @@ class _NameDialogState extends State<_NameDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => ios.CupertinoAlertDialog(
-    title: Text('Nama teman', style: title(18)),
+  Widget build(BuildContext context) => AlertDialog(
+    scrollable: true,
+    title: Text('nama teman', style: title(18)),
     content: Padding(
       padding: const EdgeInsets.only(top: 12),
-      child: ios.CupertinoTextField(
+      child: TextField(
+        decoration: const InputDecoration(counterText: ''),
         controller: controller,
         autofocus: true,
         maxLength: 16,
@@ -126,16 +130,15 @@ class _NameDialogState extends State<_NameDialog> {
       ),
     ),
     actions: [
-      ios.CupertinoDialogAction(
+      TextButton(
         onPressed: () => Navigator.pop(context),
-        child: const Text('Batal'),
+        child: const Text('batal'),
       ),
-      ios.CupertinoDialogAction(
-        isDefaultAction: true,
+      TextButton(
         onPressed: controller.text.trim().isEmpty
             ? null
             : () => Navigator.pop(context, controller.text.trim()),
-        child: const Text('Simpan'),
+        child: const Text('simpan'),
       ),
     ],
   );

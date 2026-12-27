@@ -140,36 +140,36 @@ void mouseTests() {
         );
         await t.pumpAndSettle();
         final button = t.widget<FilledButton>(
-          find.widgetWithText(FilledButton, 'Kenali benda'),
+          find.widgetWithText(FilledButton, 'kenali benda'),
         );
         await t.runAsync(
           () => (button.onPressed! as Future<void> Function())(),
         );
         await t.pumpAndSettle();
         if (unknown) {
-          await tap(t, find.text('Gambar dari bentuk tanpa nama'));
+          await tap(t, find.text('gambar dari bentuk tanpa nama'));
           await t.pumpAndSettle();
-          expect(find.text('Gaya Nemu'), findsNothing);
-          await tap(t, find.text('Lembut'));
+          expect(find.text('gaya nemu'), findsNothing);
+          await tap(t, find.text('lembut'));
           await t.enterText(find.byType(TextField).first, 'Gembok emas');
-          await tap(t, find.text('Bawa pulang'));
+          await tap(t, find.text('bawa pulang'));
           await t.pumpAndSettle();
           expect(g.scans.single.label, 'Gembok emas');
           expect(g.scans.single.scan!['illustration'], 'silhouette');
           expect(t.takeException(), isNull);
           return;
         }
-        expect(find.text('Tetikus'), findsOneWidget);
-        await tap(t, find.text('Betul, gambar ulang'));
+        expect(find.text('tetikus'), findsOneWidget);
+        await tap(t, find.text('betul, gambar ulang'));
         await t.pumpAndSettle();
-        expect(find.text('JENIS TETIKUS'), findsOneWidget);
-        await tap(t, find.text('Ikuti siluet'));
-        expect(find.text('JENIS TETIKUS'), findsNothing);
-        await tap(t, find.text('Lembut'));
-        await tap(t, find.text('Tegas'));
-        await tap(t, find.text('Gaya Nemu'));
-        await tap(t, find.text('Berkabel'));
-        await tap(t, find.text('Bawa pulang'));
+        expect(find.text('jenis tetikus'), findsOneWidget);
+        await tap(t, find.text('ikuti siluet'));
+        expect(find.text('jenis tetikus'), findsNothing);
+        await tap(t, find.text('lembut'));
+        await tap(t, find.text('tegas'));
+        await tap(t, find.text('gaya nemu'));
+        await tap(t, find.text('berkabel'));
+        await tap(t, find.text('bawa pulang'));
         await t.pumpAndSettle();
         final item = g.scans.single;
         expect(item.scan!['illustration'], 'mouse');
@@ -223,8 +223,8 @@ void main() {
       );
       await tap(t, find.text('Scan'));
       await t.pumpAndSettle();
-      expect(find.textContaining('Kamera belum tersedia'), findsOneWidget);
-      await tap(t, find.text('Batal'));
+      expect(find.textContaining('kamera belum tersedia'), findsOneWidget);
+      await tap(t, find.text('batal'));
       expect(g.scans, isEmpty);
       await tap(t, find.text('Scan'));
       final lens = t.widget<Lens>(find.byType(Lens));
@@ -235,20 +235,20 @@ void main() {
       });
       await t.pumpAndSettle();
       final analyze = t.widget<FilledButton>(
-        find.widgetWithText(FilledButton, 'Kenali benda'),
+        find.widgetWithText(FilledButton, 'kenali benda'),
       );
       await t.runAsync(() async {
         await (analyze.onPressed! as Future<void> Function())();
       });
       await t.pumpAndSettle();
-      expect(find.textContaining('Kiki · Kayaknya ini vas'), findsOneWidget);
+      expect(find.textContaining('kiki · kayaknya ini vas'), findsOneWidget);
       await t.enterText(find.byType(TextField), 'Cangkir');
-      await tap(t, find.text('Betul, gambar ulang'));
+      await tap(t, find.text('betul, gambar ulang'));
       await t.pumpAndSettle();
-      expect(find.text('Kamu nemu sesuatu!'), findsOneWidget);
+      expect(find.text('kamu nemu sesuatu!'), findsOneWidget);
       await t.enterText(find.byType(TextField).first, 'Cangkir Hujan');
       await t.enterText(find.byType(TextField).last, 'Berteduh di kedai');
-      await tap(t, find.text('Bawa pulang'));
+      await tap(t, find.text('bawa pulang'));
       await t.pumpAndSettle();
       expect(g.scans.single.label, 'Cangkir Hujan');
       expect(g.scans.single.slot, 1);
@@ -278,8 +278,9 @@ void main() {
         r.topLeft + RoomLayout.project(artBounds(item), r.size).center,
       );
       await t.pumpAndSettle();
-      expect(find.text(item.scan!['story']), findsOneWidget);
-      Navigator.pop(t.element(find.text(item.scan!['story'])));
+      final story = find.text((item.scan!['story'] as String).toLowerCase());
+      expect(story, findsOneWidget);
+      Navigator.pop(t.element(story));
       await t.pumpAndSettle();
     }
     await t.pumpWidget(const SizedBox());
@@ -295,19 +296,19 @@ void main() {
       await g.skip();
       await g.motion();
       await t.pumpWidget(Nemu(g));
-      await tap(t, find.text('Jelajah'));
-      await tap(t, find.text('Jalan bersama'));
-      await tap(t, find.text('Rekam rute GPS'));
+      await tap(t, find.text('jelajah'));
+      await tap(t, find.text('jalan bersama'));
+      await tap(t, find.text('rekam rute gps'));
       expect(gps.live, isFalse);
-      await tap(t, find.text('Mulai rekam'));
+      await tap(t, find.text('mulai rekam'));
       expect(gps.live, isTrue);
-      expect(find.text('Mencari sinyal GPS…'), findsOneWidget);
-      await tap(t, find.text('Jeda'));
+      expect(find.text('mencari sinyal gps…'), findsOneWidget);
+      await tap(t, find.text('jeda'));
       expect(gps.live, isFalse);
-      await tap(t, find.text('Lanjutkan'));
-      await tap(t, find.text('Selesai'));
+      await tap(t, find.text('lanjutkan'));
+      await tap(t, find.text('selesai'));
       expect(gps.live, isFalse);
-      await tap(t, find.text('Simpan ke Jurnal'));
+      await tap(t, find.text('simpan ke jurnal'));
       expect(g.history.single.gps, isTrue);
       expect(g.bond, 0);
       await t.pumpWidget(const SizedBox());
@@ -341,9 +342,9 @@ void main() {
         hasLength(3),
       );
       expect(find.text('© OpenStreetMap contributors'), findsOneWidget);
-      await tap(t, find.text('Selesai'));
-      expect(find.byTooltip('Akhir'), findsOneWidget);
-      await tap(t, find.text('Simpan ke Jurnal'));
+      await tap(t, find.text('selesai'));
+      expect(find.byTooltip('akhir'), findsOneWidget);
+      await tap(t, find.text('simpan ke jurnal'));
       expect(g.history.single.route, hasLength(5));
       expect(t.takeException(), isNull);
       await t.pumpWidget(const SizedBox());

@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' as ios;
 import 'package:material_ui/material_ui.dart';
 
 import 'pixels.dart';
@@ -9,18 +8,17 @@ import 'palette.dart';
 const paper = frost,
     panel = Color(0xfffbfcfd),
     milk = Color(0xffffffff),
-    accent = Color(0xff36545c),
-    tide = Color(0xff46877e),
-    mint = Color(0xff55f3cf),
-    mist = Color(0xffd8eeeb),
-    sky = Color(0xffe1e5ea),
+    accent = graphite,
+    mist = Color(0xffdfe2e6),
     char = graphite,
-    line = Color(0xffb9c0c9),
-    sun = Color(0xffffcd55),
-    red = Color(0xffad2044),
-    muted = Color(0xff505761);
-const corners = BorderRadius.all(Radius.circular(18));
-const capsule = BorderRadius.all(Radius.circular(40));
+    line = silver,
+    muted = Color(0xff50555d);
+const square = RoundedRectangleBorder();
+const danger = TextStyle(
+  color: char,
+  fontWeight: FontWeight.w700,
+  decoration: TextDecoration.underline,
+);
 const pad = EdgeInsets.all(16),
     gap = SizedBox(height: 14),
     small = SizedBox(height: 7);
@@ -39,16 +37,47 @@ ThemeData theme([Daylight light = Daylight.morning]) => ThemeData(
   scaffoldBackgroundColor: Color(light.page),
   splashFactory: NoSplash.splashFactory,
   dividerColor: line,
-  cupertinoOverrideTheme: const ios.CupertinoThemeData(
-    primaryColor: accent,
-    brightness: Brightness.light,
+  textButtonTheme: TextButtonThemeData(
+    style: TextButton.styleFrom(shape: square),
   ),
+  filledButtonTheme: FilledButtonThemeData(
+    style: FilledButton.styleFrom(shape: square),
+  ),
+  bottomSheetTheme: const BottomSheetThemeData(
+    shape: square,
+    surfaceTintColor: Colors.transparent,
+  ),
+  dialogTheme: const DialogThemeData(
+    shape: square,
+    backgroundColor: paper,
+    surfaceTintColor: Colors.transparent,
+  ),
+  chipTheme: const ChipThemeData(
+    shape: square,
+    backgroundColor: panel,
+    selectedColor: silver,
+    side: BorderSide(color: titanium),
+  ),
+  sliderTheme: const SliderThemeData(
+    trackShape: RectangularSliderTrackShape(),
+    thumbShape: HandleThumbShape(),
+    overlayColor: Colors.transparent,
+  ),
+  snackBarTheme: const SnackBarThemeData(shape: square, backgroundColor: char),
+  tooltipTheme: const TooltipThemeData(decoration: BoxDecoration(color: char)),
   colorScheme: ColorScheme.light(
     primary: Color(light.primary),
     secondary: Color(light.secondary),
     tertiary: Color(light.ink),
     onTertiary: Color(light.neon),
-    tertiaryContainer: Color(light.highlight),
+    tertiaryContainer: silver,
+    surfaceTint: Colors.transparent,
+    surfaceContainerHighest: mist,
+    surfaceContainer: paper,
+    surfaceContainerLow: panel,
+    surfaceContainerHigh: mist,
+    inverseSurface: char,
+    onInverseSurface: paper,
     surface: panel,
     onPrimary: paper,
     onSecondary: paper,
@@ -57,8 +86,8 @@ ThemeData theme([Daylight light = Daylight.morning]) => ThemeData(
     outline: line,
     outlineVariant: line,
     primaryContainer: Color(light.page),
-    secondaryContainer: sky,
-    error: red,
+    secondaryContainer: mist,
+    error: char,
   ),
   textTheme: const TextTheme(
     bodyMedium: TextStyle(
@@ -110,11 +139,11 @@ ThemeData theme([Daylight light = Daylight.morning]) => ThemeData(
     prefixIconColor: accent,
     border: OutlineInputBorder(
       borderSide: const BorderSide(color: line),
-      borderRadius: corners,
+      borderRadius: BorderRadius.zero,
     ),
     focusedBorder: OutlineInputBorder(
       borderSide: const BorderSide(color: accent, width: 1.4),
-      borderRadius: corners,
+      borderRadius: BorderRadius.zero,
     ),
   ),
 );
@@ -136,82 +165,30 @@ class CardBox extends StatelessWidget {
     decoration: BoxDecoration(
       color: color,
       border: Border.all(color: line, width: 1),
-      borderRadius: corners,
-      boxShadow: const [
-        BoxShadow(
-          offset: Offset(0, 4),
-          blurRadius: 14,
-          color: Color(0x1114382d),
-        ),
-      ],
     ),
     child: Material(type: MaterialType.transparency, child: child),
   );
 }
 
 class ActionBtn extends StatelessWidget {
-  const ActionBtn(
-    this.text,
-    this.action, {
-    super.key,
-    this.alt = false,
-    this.icon,
-  });
+  const ActionBtn(this.text, this.action, {super.key, this.alt = false});
   final String text;
   final VoidCallback? action;
   final bool alt;
-  final IconData? icon;
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: capsule,
-      gradient: action == null || alt
-          ? null
-          : LinearGradient(
-              colors: [
-                Theme.of(context).colorScheme.secondary,
-                Theme.of(context).colorScheme.primary,
-              ],
-            ),
-      boxShadow: alt || action == null
-          ? null
-          : const [
-              BoxShadow(
-                color: Color(0x3525282e),
-                blurRadius: 9,
-                offset: Offset(0, 3),
-              ),
-            ],
-    ),
-    child: SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        onPressed: action,
-        style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 48),
-          side: alt
-              ? const BorderSide(color: titanium)
-              : BorderSide(
-                  color: Theme.of(context).colorScheme.onTertiary,
-                  width: 1.2,
-                ),
-          backgroundColor: alt ? panel : Colors.transparent,
-          foregroundColor: alt ? Theme.of(context).colorScheme.primary : milk,
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 11),
-          shape: const RoundedRectangleBorder(borderRadius: capsule),
-          textStyle: title(alt ? 14 : 16),
-        ),
-        child: icon == null
-            ? Text(text, textAlign: TextAlign.center)
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 19),
-                  const SizedBox(width: 6),
-                  Flexible(child: Text(text, textAlign: TextAlign.center)),
-                ],
-              ),
+  Widget build(BuildContext context) => SizedBox(
+    width: double.infinity,
+    child: FilledButton(
+      onPressed: action,
+      style: FilledButton.styleFrom(
+        minimumSize: const Size(0, 48),
+        side: alt ? const BorderSide(color: titanium) : null,
+        backgroundColor: alt ? panel : Theme.of(context).colorScheme.primary,
+        foregroundColor: alt ? char : milk,
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 11),
+        textStyle: title(alt ? 14 : 16),
       ),
+      child: Text(text, textAlign: TextAlign.center),
     ),
   );
 }
@@ -232,7 +209,7 @@ Widget heading(String text, {String? sub, Widget? end}) => Padding(
       if (sub != null) ...[
         small,
         Text(
-          sub,
+          sub.toLowerCase(),
           textAlign: TextAlign.center,
           style: const TextStyle(color: muted, fontSize: 14),
         ),
@@ -241,8 +218,8 @@ Widget heading(String text, {String? sub, Widget? end}) => Padding(
   ),
 );
 
-Widget label(String text, {Color color = sky}) => Container(
-  decoration: BoxDecoration(color: color, borderRadius: corners),
+Widget label(String text, {Color color = mist}) => Container(
+  color: color,
   padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
   child: Text(
     text,
@@ -262,7 +239,7 @@ class Segments extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(4),
-    decoration: const BoxDecoration(color: panel, borderRadius: capsule),
+    color: panel,
     child: Row(
       children: [
         for (final (i, name) in names.indexed)
@@ -284,8 +261,7 @@ class Segments extends StatelessWidget {
                   alignment: Alignment.center,
                   constraints: const BoxConstraints(minHeight: 48),
                   decoration: BoxDecoration(
-                    color: i == current ? mist : Colors.transparent,
-                    borderRadius: capsule,
+                    color: i == current ? char : Colors.transparent,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -296,7 +272,7 @@ class Segments extends StatelessWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: i == current ? accent : muted,
+                            color: i == current ? milk : muted,
                             fontSize: 14,
                           ),
                         ),
@@ -312,8 +288,7 @@ class Segments extends StatelessWidget {
   );
 }
 
-Widget scene(int zone) => ClipRRect(
-  borderRadius: corners,
+Widget scene(int zone) => ClipRect(
   child: AspectRatio(
     aspectRatio: 2,
     child: CustomPaint(painter: Landscape(zone)),
@@ -327,18 +302,14 @@ Widget listPage(List<Widget> children, {String? id}) => ListView(
 Future<void> sheet(BuildContext context, List<Widget> children) =>
     showModalBottomSheet<void>(
       context: context,
-      showDragHandle: true,
       isScrollControlled: true,
       useSafeArea: true,
       backgroundColor: paper,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
             20,
-            0,
+            20,
             20,
             24 + MediaQuery.viewInsetsOf(ctx).bottom,
           ),
@@ -356,21 +327,28 @@ Future<bool> confirm(
   String desc,
   String yes,
 ) async =>
-    await ios.showCupertinoDialog<bool>(
+    await showDialog<bool>(
       context: ctx,
-      builder: (ctx) => ios.CupertinoAlertDialog(
+      builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(question, style: title(18)),
         content: Text(desc),
         actions: [
-          ios.CupertinoDialogAction(
+          TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Kembali'),
+            child: const Text('kembali'),
           ),
-          ios.CupertinoDialogAction(
-            isDestructiveAction:
-                yes.startsWith("Hapus") || yes.contains("batalkan"),
+          TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(yes),
+            child: Text(
+              yes,
+              style:
+                  yes.startsWith('hapus') ||
+                      yes.startsWith('buang') ||
+                      yes.contains('batalkan')
+                  ? danger
+                  : null,
+            ),
           ),
         ],
       ),
@@ -379,10 +357,8 @@ Future<bool> confirm(
 Widget section(String text, {Widget? end}) => Builder(
   builder: (ctx) {
     final caption = Text(
-      text.toUpperCase(),
-      style: title(
-        13,
-      ).copyWith(letterSpacing: 1.5, color: Theme.of(ctx).colorScheme.primary),
+      text,
+      style: title(13).copyWith(color: Theme.of(ctx).colorScheme.primary),
     );
     if (end == null) return caption;
     if (MediaQuery.textScalerOf(ctx).scale(14) > 17) {
@@ -408,81 +384,87 @@ Widget meter(int value, int total) => Row(
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 1),
           height: 4,
-          decoration: BoxDecoration(
-            color: i < value ? accent : line,
-            borderRadius: capsule,
-          ),
+          decoration: BoxDecoration(color: i < value ? accent : line),
         ),
       ),
   ],
 );
 
-/// A single translucent sheet overlaps the scene, keeping controls legible.
-Widget inset(List<Widget> children) => Builder(
-  builder: (context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-      child: Transform.translate(
-        offset: const Offset(0, -22),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                const Color(0xfcffffff),
-                frost,
-                Color.lerp(silver, scheme.primaryContainer, .66)!,
-              ],
-            ),
-            border: Border.all(color: milk, width: 1.3),
-            borderRadius: const BorderRadius.all(Radius.circular(26)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x3525282e),
-                blurRadius: 22,
-                offset: Offset(0, 8),
-              ),
-            ],
-          ),
-          padding: const EdgeInsets.fromLTRB(18, 17, 18, 18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: children,
+Widget inset(List<Widget> children) => Padding(
+  padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+  child: Transform.translate(
+    offset: const Offset(0, -22),
+    child: Container(
+      decoration: BoxDecoration(
+        color: paper,
+        border: Border.all(color: line),
+      ),
+      padding: const EdgeInsets.fromLTRB(18, 17, 18, 18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    ),
+  ),
+);
+
+Widget hudButton(String tooltip, String label, VoidCallback action) => Tooltip(
+  message: tooltip,
+  child: TextButton(
+    onPressed: action,
+    style: TextButton.styleFrom(
+      backgroundColor: const Color(0xe325282e),
+      foregroundColor: milk,
+      side: const BorderSide(color: Color(0x99ffffff)),
+      minimumSize: const Size(48, 48),
+      maximumSize: const Size(96, double.infinity),
+      padding: const EdgeInsets.symmetric(horizontal: 10),
+      textStyle: title(14),
+    ),
+    child: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
+  ),
+);
+
+// Map and game pieces are fixed-size illustrations with separate semantics.
+class GameEmoji extends StatelessWidget {
+  const GameEmoji(this.glyph, this.size, {super.key});
+  final String glyph;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          glyph,
+          textScaler: TextScaler.noScaling,
+          style: TextStyle(
+            fontFamily: 'Noto Color Emoji',
+            fontFamilyFallback: const ['Apple Color Emoji', 'Segoe UI Emoji'],
+            fontSize: size,
+            height: 1,
+            letterSpacing: 0,
           ),
         ),
       ),
-    );
-  },
-);
-
-Widget hudButton(String tooltip, IconData icon, VoidCallback action) =>
-    IconButton(
-      tooltip: tooltip,
-      onPressed: action,
-      style: IconButton.styleFrom(
-        backgroundColor: const Color(0xe325282e),
-        foregroundColor: milk,
-        side: const BorderSide(color: Color(0x99ffffff)),
-        minimumSize: const Size(48, 48),
-      ),
-      icon: Icon(icon, size: 22),
-    );
+    ),
+  );
+}
 
 const tips = [
-  'Jendela kita masih kosong. Yuk, cari sesuatu di Kebun Embun! Kita bisa mulai dari rumah.',
-  'Ada yang kuning di balik kabut itu. Coba ketuk petaknya.',
-  'Bawa bunga ini pulang, yuk. Nanti potnya ada di Tas.',
-  'Sepertinya bunga ini cocok di dekat jendela.',
-  'Aku menulis cerita tentang hari ini. Ketuk potnya untuk membaca.',
+  'jendela kita masih kosong. yuk, cari sesuatu di kebun embun! kita bisa mulai dari rumah.',
+  'ada yang berkilau di balik kabut itu. coba ketuk petak berbintang.',
+  'bawa bunga ini pulang, yuk. nanti potnya ada di tas.',
+  'sepertinya bunga ini cocok di dekat jendela.',
+  'aku menulis cerita tentang hari ini. ketuk potnya untuk membaca.',
 ];
 const instructions = [
-  'Jelajah dari rumah',
-  'Buka petak',
-  'Bawa pulang',
-  'Taruh di jendela',
-  'Baca kenangan',
+  'jelajah dari rumah',
+  'buka petak',
+  'bawa pulang',
+  'taruh di jendela',
+  'baca kenangan',
 ];
 
 class HintCard extends StatelessWidget {
@@ -501,7 +483,10 @@ class HintCard extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(i == 0 ? 'Cara bermain' : g.name, style: title(22)),
+              child: Text(
+                i == 0 ? 'cara bermain' : g.name.toLowerCase(),
+                style: title(22),
+              ),
             ),
             if (i != 0) label('$i / 5', color: mist),
           ],
@@ -514,10 +499,7 @@ class HintCard extends StatelessWidget {
                 Expanded(
                   child: Container(
                     margin: const EdgeInsets.symmetric(horizontal: 2),
-                    decoration: BoxDecoration(
-                      color: step <= i ? accent : line,
-                      borderRadius: corners,
-                    ),
+                    decoration: BoxDecoration(color: step <= i ? accent : line),
                     height: 4,
                   ),
                 ),
@@ -527,67 +509,49 @@ class HintCard extends StatelessWidget {
         small,
         Text(
           i == 0
-              ? 'Hai, aku ${g.name}! Ayo kita jelajahi tempat baru dan bawa pulang benda untuk menghias kamar. Tiap benda punya cerita yang bisa kamu baca lagi.'
+              ? 'hai, aku ${g.name.toLowerCase()}! ayo kita jelajahi tempat baru dan bawa pulang benda untuk menghias kamar. tiap benda punya cerita yang bisa kamu baca lagi.'
               : tips[i - 1],
         ),
         if (action != null) ...[
           gap,
           ActionBtn(
-            i == 0 ? 'Coba bersama ${g.name}' : instructions[i - 1],
+            i == 0
+                ? 'coba bersama ${g.name.toLowerCase()}'
+                : instructions[i - 1],
             action,
           ),
         ],
-        TextButton(onPressed: g.skip, child: const Text('Lewati panduan')),
+        TextButton(onPressed: g.skip, child: const Text('lewati panduan')),
       ],
     );
   }
 }
 
 void showHelp(BuildContext context) => sheet(context, [
-  heading('Cara bermain', sub: 'Bunga di jendela'),
+  heading('cara bermain', sub: 'bunga di jendela'),
   scene(0),
   gap,
   for (int i = 0; i < 5; i++) ...[
-    Row(
-      children: [
-        if (i < 2)
-          Icon(
-            i == 0 ? Icons.explore_outlined : Icons.grid_view_rounded,
-            size: 42,
-            color: accent,
-          )
-        else
-          const Toy(0, size: 42),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('${i + 1}. ${instructions[i]}', style: bold),
-              Text(tips[i]),
-            ],
-          ),
-        ),
-      ],
-    ),
+    Text('${i + 1}. ${instructions[i]}', style: bold),
+    Text(tips[i]),
     gap,
   ],
-  const Text('Jalan bersama', style: bold),
+  const Text('jalan bersama', style: bold),
   const Text(
-    'Pilih area dan mulai berjalan. Setiap $stepsPerFind langkah memberi satu temuan, maksimal tiga. Jeda untuk berhenti menghitung. Pilih Pulang untuk menyimpan cerita. Dari rumah, cukup buka sampai tiga petak. Semua koleksi bisa ditemukan tanpa sensor.',
+    'pilih area dan mulai berjalan. setiap $stepsPerFind langkah memberi satu temuan, maksimal tiga. jeda untuk berhenti menghitung. pilih pulang untuk menyimpan cerita. dari rumah, cukup buka sampai tiga petak. semua koleksi bisa ditemukan tanpa sensor.',
   ),
   gap,
-  const Text('Rekam rute GPS', style: bold),
+  const Text('rekam rute gps', style: bold),
   const Text(
-    'Di Jalan bersama, pilih GPS lalu Mulai rekam. Selesai membuka ringkasan. Simpan ke Jurnal meski belum ada temuan.',
+    'di jalan bersama, pilih gps lalu mulai rekam. selesai membuka ringkasan. simpan ke jurnal meski belum ada temuan.',
   ),
   gap,
-  const Text('Scan Benda', style: bold),
+  const Text('scan benda', style: bold),
   const Text(
-    'Berhenti di tempat aman. Potret satu benda, rapikan potongan dan beri nama. Bawa pulang untuk menyimpannya di Tas.',
+    'berhenti di tempat aman. potret satu benda, rapikan potongan dan beri nama. bawa pulang untuk menyimpannya di tas.',
   ),
   gap,
-  ActionBtn('Mengerti', () => Navigator.pop(context)),
+  ActionBtn('mengerti', () => Navigator.pop(context)),
 ]);
 String timeOf(Trip t) {
   final mins = t.duration ~/ 60000;

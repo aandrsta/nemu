@@ -1,4 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' as ios;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/catalog.dart';
@@ -23,12 +22,15 @@ Future<void> inspectFind(
   final route = g.history.where((t) => t.id == f.routeId).firstOrNull;
   final data = f.scan!;
   await sheet(context, [
-    heading(f.label, sub: '${f.origin} · ${f.date}'),
+    heading(f.label.toLowerCase(), sub: '${f.origin} · ${f.date}'),
     ScanStage(keepsakeArt(f, size: 152)),
     gap,
-    Text(data['story'], style: const TextStyle(fontSize: 18, height: 1.45)),
+    Text(
+      (data['story'] as String).toLowerCase(),
+      style: const TextStyle(fontSize: 18, height: 1.45),
+    ),
     small,
-    Text('— ${data["friend"]}', style: title(19)),
+    Text('— ${data["friend"]}'.toLowerCase(), style: title(19)),
     gap,
     if (route?.route != null) ...[
       RouteMap(route!.route!, g.onRoute(route.id), (o) {
@@ -41,10 +43,10 @@ Future<void> inspectFind(
           Navigator.pop(context);
           read(context, g, route, go);
         },
-        child: Text('Perjalanan · ${route.date}'),
+        child: Text('perjalanan · ${route.date}'),
       ),
     ],
-    ActionBtn('Lihat di kamar', () {
+    ActionBtn('lihat di kamar', () {
       Navigator.pop(context);
       preview(context, g, f, go);
     }),
@@ -61,7 +63,7 @@ Future<void> preview(
   final installed = g.placed(f);
   var comparing = false;
   await sheet(context, [
-    heading(f.label, sub: '${f.origin} · ${f.date}'),
+    heading(f.label.toLowerCase(), sub: '${f.origin} · ${f.date}'),
     StatefulBuilder(
       builder: (ctx, set) => Column(
         children: [
@@ -80,7 +82,7 @@ Future<void> preview(
           if (!installed) ...[
             small,
             Segments(
-              const ['Saat ini', 'Pratinjau'],
+              const ['saat ini', 'pratinjau'],
               comparing ? 0 : 1,
               (index) => set(() => comparing = index == 0),
             ),
@@ -89,10 +91,11 @@ Future<void> preview(
       ),
     ),
     gap,
-    if (!installed && old != null) Text('${old.label} akan kembali ke Tas.'),
+    if (!installed && old != null)
+      Text('${old.label.toLowerCase()} akan kembali ke tas.'),
     small,
     ActionBtn(
-      installed ? 'Simpan di Tas' : 'Taruh di ${slots[f.slot].toLowerCase()}',
+      installed ? 'simpan di tas' : 'taruh di ${slots[f.slot]}',
       () async {
         if (await g.place(f, remove: installed) && context.mounted) {
           Navigator.pop(context);
@@ -107,7 +110,7 @@ Future<void> preview(
             Navigator.pop(context);
             inspectFind(context, g, f, go);
           },
-          child: const Text('Baca kenangan'),
+          child: const Text('baca kenangan'),
         ),
       ),
   ]);
@@ -121,7 +124,7 @@ Future<void> read(
 ) async {
   final tutorial = g.guide == 5;
   final shown = sheet(context, [
-    heading(t.gps ? 'Jalan bersama' : areas[t.zone], sub: t.date),
+    heading(t.gps ? 'jalan bersama' : areas[t.zone], sub: t.date),
     if (t.gps) ...[
       if (t.route != null) ...[
         RouteMap(t.route!, g.onRoute(t.id), (o) {
@@ -134,7 +137,7 @@ Future<void> read(
       for (final f in g.onRoute(t.id))
         ListTile(
           leading: keepsakeArt(f),
-          title: Text(f.label),
+          title: Text(f.label.toLowerCase()),
           onTap: () {
             Navigator.pop(context);
             inspectFind(context, g, f, go);
@@ -145,9 +148,9 @@ Future<void> read(
           onPressed: () async {
             if (await confirm(
               context,
-              'Hapus rute?',
-              'Semua titik jalur dan penanda akan hilang. Statistik, benda dan cerita tetap ada.',
-              'Hapus rute',
+              'hapus rute?',
+              'semua titik jalur dan penanda akan hilang. statistik, benda dan cerita tetap ada.',
+              'hapus rute',
             )) {
               if (await g.eraseRoute(t.id) && context.mounted) {
                 Navigator.pop(context);
@@ -155,14 +158,17 @@ Future<void> read(
               }
             }
           },
-          child: const Text('Hapus rute', style: TextStyle(color: red)),
+          child: const Text('hapus rute', style: danger),
         ),
     ] else
       scene(t.zone),
     gap,
-    Text(t.story, style: const TextStyle(fontSize: 18, height: 1.48)),
+    Text(
+      t.story.toLowerCase(),
+      style: const TextStyle(fontSize: 18, height: 1.48),
+    ),
     gap,
-    Text('— ${t.name}', style: title(21)),
+    Text('— ${t.name.toLowerCase()}', style: title(21)),
     gap,
     Text(
       '${t.mode} · ${timeOf(t)}${t.walking ? ' · ${t.steps} langkah' : ''}',
@@ -174,21 +180,20 @@ Future<void> read(
         ListTile(
           leading: Toy(id),
           title: Text(items[id]),
-          subtitle: Text(g.placed(Keepsake(t, i)) ? 'Di kamar' : 'Di Tas'),
-          trailing: const Icon(ios.CupertinoIcons.chevron_right),
+          subtitle: Text(g.placed(Keepsake(t, i)) ? 'di kamar' : 'di tas'),
           onTap: () {
             Navigator.pop(context);
             preview(context, g, Keepsake(t, i), go);
           },
         ),
     gap,
-    ActionBtn('Kembali ke kamar', () {
+    ActionBtn('kembali ke kamar', () {
       Navigator.pop(context);
       go(0);
     }),
     if (tutorial) ...[
       small,
-      ActionBtn('Jelajah lagi', () {
+      ActionBtn('jelajah lagi', () {
         Navigator.pop(context);
         go(1);
       }, alt: true),
@@ -221,25 +226,25 @@ class _BagState extends State<Bag> {
     );
     return listPage([
       heading(
-        'Tas',
+        'tas',
         sub:
             '${g.collection.length - g.room.length} tersimpan · ${g.room.length} di kamar',
       ),
       Segments(
-        const ['Semua', 'Tersimpan', 'Di kamar'],
+        const ['semua', 'tersimpan', 'di kamar'],
         filter,
         (i) => setState(() => filter = i),
       ),
       gap,
       if (all.isEmpty) ...[
-        const Text('Belum ada benda di sini.'),
+        const Text('belum ada benda di sini.'),
         gap,
-        ActionBtn('Ke Jelajah', () => widget.go(1)),
+        ActionBtn('ke jelajah', () => widget.go(1)),
       ],
 
       for (final z in [-1, 0, 1, 2])
         if (all.any((o) => (o.trip?.zone ?? -1) == z)) ...[
-          section(z < 0 ? 'Hasil scan' : areas[z]),
+          section(z < 0 ? 'hasil scan' : areas[z]),
           small,
           for (final f in all.where((o) => (o.trip?.zone ?? -1) == z)) ...[
             InkWell(
@@ -254,7 +259,6 @@ class _BagState extends State<Bag> {
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: z < 0 ? mist : regionTints[z],
-                        borderRadius: corners,
                       ),
                       child: keepsakeArt(f, size: 58),
                     ),
@@ -263,11 +267,11 @@ class _BagState extends State<Bag> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(f.label, style: title(19)),
+                          Text(f.label.toLowerCase(), style: title(19)),
                           Text(
                             g.placed(f)
-                                ? 'Di ${slots[f.slot].toLowerCase()}'
-                                : 'Pasang di ${slots[f.slot].toLowerCase()}',
+                                ? 'di ${slots[f.slot]}'
+                                : 'pasang di ${slots[f.slot]}',
                             style: const TextStyle(
                               color: accent,
                               fontWeight: FontWeight.w700,
@@ -279,11 +283,6 @@ class _BagState extends State<Bag> {
                           ),
                         ],
                       ),
-                    ),
-                    Icon(
-                      g.placed(f) ? Icons.home : Icons.chevron_right,
-                      color: accent,
-                      size: 21,
                     ),
                   ],
                 ),
@@ -304,21 +303,21 @@ class Journal extends StatelessWidget {
   @override
   Widget build(BuildContext context) => listPage([
     heading(
-      'Jurnal',
+      'jurnal',
       sub: '${g.scans.length + g.history.length} cerita bersama ${g.name}',
     ),
     if (g.scans.isNotEmpty) ...[
-      section('Kenangan benda'),
+      section('kenangan benda'),
       small,
       for (final f in g.scans)
         ListTile(
           leading: keepsakeArt(f),
-          title: Text(f.label),
+          title: Text(f.label.toLowerCase()),
           subtitle: Text(f.date),
           onTap: () => inspectFind(context, g, f, go),
         ),
       gap,
-      section('Perjalanan'),
+      section('perjalanan'),
       gap,
     ],
     if (g.history.isEmpty && g.scans.isEmpty) ...[
@@ -326,20 +325,20 @@ class Journal extends StatelessWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            label('Pratinjau'),
+            label('pratinjau'),
             gap,
             Text(stories[0]),
             gap,
-            const Text('Bawa pulang benda untuk menyimpan cerita pertamamu.'),
+            const Text('bawa pulang benda untuk menyimpan cerita pertamamu.'),
           ],
         ),
       ),
       gap,
-      ActionBtn('Ke Jelajah', () => go(1)),
+      ActionBtn('ke jelajah', () => go(1)),
     ],
     for (final (i, t) in g.history.indexed) ...[
       section(
-        'Catatan ${(g.history.length - i).toString().padLeft(2, "0")}',
+        'catatan ${(g.history.length - i).toString().padLeft(2, "0")}',
         end: Text(t.date, style: Theme.of(context).textTheme.bodySmall),
       ),
       small,
@@ -351,12 +350,12 @@ class Journal extends StatelessWidget {
             if (t.gps) WalkStats(t, t.duration) else scene(t.zone),
             gap,
             Text(
-              t.gps ? 'Jalan bersama' : areas[t.zone],
+              t.gps ? 'jalan bersama' : areas[t.zone],
               style: title(24).copyWith(color: regionColors[t.zone]),
             ),
             small,
             Text(
-              t.story.split('\n').last,
+              t.story.split('\n').last.toLowerCase(),
               maxLines: 3,
               overflow: TextOverflow.ellipsis,
             ),
@@ -367,7 +366,7 @@ class Journal extends StatelessWidget {
                 for (final id in t.finds) Toy(id, size: 40),
                 TextButton(
                   onPressed: () => read(context, g, t, go),
-                  child: const Text('Baca kenangan  ›'),
+                  child: const Text('baca kenangan'),
                 ),
               ],
             ),
@@ -392,16 +391,16 @@ class World extends StatelessWidget {
         .toSet();
     return listPage([
       heading(
-        'Dunia',
+        'dunia',
         sub: '${found.length} dari ${items.length} benda ditemukan',
       ),
       meter(found.length, items.length),
       gap,
       section(
-        'Perjalanan',
+        'perjalanan',
         end: TextButton(
           onPressed: () => go(1),
-          child: const Text('Buka atlas ›'),
+          child: const Text('buka atlas'),
         ),
       ),
       Text(
@@ -411,12 +410,12 @@ class World extends StatelessWidget {
       small,
       Text(
         g.bond == 0
-            ? 'Bawa pulang benda pertamamu.'
+            ? 'bawa pulang benda pertamamu.'
             : g.bond < 5
-            ? 'Selesaikan ${(g.bond < 2 ? 2 : 5) - g.bond} perjalanan lagi untuk membuka ${areas[g.bond < 2 ? 1 : 2]}.'
+            ? 'selesaikan ${(g.bond < 2 ? 2 : 5) - g.bond} perjalanan lagi untuk membuka ${areas[g.bond < 2 ? 1 : 2]}.'
             : found.length < items.length
-            ? 'Lengkapi koleksi di tiap tempat.'
-            : 'Koleksimu lengkap! Semua tempat sudah terbuka.',
+            ? 'lengkapi koleksi di tiap tempat.'
+            : 'koleksimu lengkap! semua tempat sudah terbuka.',
       ),
       gap,
       const Divider(),
@@ -432,7 +431,7 @@ class World extends StatelessWidget {
         small,
         Text(
           g.bond < thresholds[z]
-              ? 'Terbuka setelah ${thresholds[z]} perjalanan'
+              ? 'terbuka setelah ${thresholds[z]} perjalanan'
               : '${g.opened(z).length} dari 6 petak pernah dijelajahi',
         ),
         small,
@@ -447,13 +446,11 @@ class World extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: found.contains(i) ? regionTints[z] : milk,
                       border: Border.all(color: line),
-                      borderRadius: corners,
                     ),
                     child: found.contains(i)
                         ? Tooltip(
                             message: items[i],
                             child: InkWell(
-                              borderRadius: corners,
                               onTap: () => preview(
                                 context,
                                 g,
@@ -468,12 +465,13 @@ class World extends StatelessWidget {
                               child: Center(child: Toy(i)),
                             ),
                           )
-                        : Icon(
-                            g.bond < thresholds[z]
-                                ? ios.CupertinoIcons.lock_fill
-                                : ios.CupertinoIcons.question,
-                            color: muted,
-                            size: 18,
+                        : Center(
+                            child: g.bond < thresholds[z]
+                                ? Semantics(
+                                    label: 'terkunci',
+                                    child: const GameEmoji('🔒', 18),
+                                  )
+                                : const Text('?', style: bold),
                           ),
                   ),
                 ),

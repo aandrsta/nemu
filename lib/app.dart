@@ -1,5 +1,3 @@
-import 'package:cupertino_ui/cupertino_ui.dart' as ios;
-
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -39,7 +37,7 @@ class _NemuState extends State<Nemu> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'Nemu',
+    title: 'nemu',
     debugShowCheckedModeBanner: false,
     theme: theme(light),
     home: Shell(widget.game),
@@ -82,7 +80,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     if (g.message != null) {
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(SnackBar(content: Text(g.message!)));
+        ..showSnackBar(SnackBar(content: Text(g.message!.toLowerCase())));
       g.message = null;
     }
     setState(() {
@@ -127,32 +125,25 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
     final glow = Theme.of(context).colorScheme.onTertiary;
     final tutorial = named && g.guide >= 0;
     final resume = tutorial && returning;
-    const tabs = ['Rumah', 'Jelajah', 'Tas', 'Jurnal', 'Dunia'];
-    const icons = [
-      ios.CupertinoIcons.house,
-      Icons.explore,
-      ios.CupertinoIcons.bag,
-      ios.CupertinoIcons.book,
-      ios.CupertinoIcons.globe,
-    ];
+    const tabs = ['rumah', 'jelajah', 'tas', 'jurnal', 'dunia'];
     final page = !named
         ? NamePage(g)
         : resume
         ? listPage([
-            heading('Selamat kembali!'),
+            heading('selamat kembali!'),
             scene(0),
             gap,
             Text(
-              'Petualanganmu bersama ${g.name} tersimpan. Kita lanjut dari langkah ${g.guide}?',
+              'petualanganmu bersama ${g.name.toLowerCase()} tersimpan. kita lanjut dari langkah ${g.guide}?',
             ),
             gap,
-            ActionBtn('Lanjutkan panduan', () async {
+            ActionBtn('lanjutkan panduan', () async {
               if (g.active?.paused == true) {
                 await g.resume();
               }
               go(g.active != null || g.result != null ? 1 : 0);
             }),
-            TextButton(onPressed: g.skip, child: const Text('Lewati panduan')),
+            TextButton(onPressed: g.skip, child: const Text('lewati panduan')),
           ])
         : switch (tab) {
             1 => Explore(g, go),
@@ -196,29 +187,17 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  SizedBox(
-                                    height: 56,
-                                    child: i == 1
-                                        ? Center(
-                                            child: _Compass(active: tab == 1),
-                                          )
-                                        : Icon(
-                                            icons[i],
-                                            size: 24,
-                                            color: i == tab ? glow : silver,
-                                          ),
+                                  const SizedBox(height: 17),
+                                  FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    child: Text(
+                                      tabs[i],
+                                      style: title(14).copyWith(
+                                        color: i == tab ? glow : silver,
+                                      ),
+                                    ),
                                   ),
-                                  Text(
-                                    tabs[i],
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textScaler: MediaQuery.textScalerOf(context)
-                                        .clamp(maxScaleFactor: 1.3),
-                                    style: title(
-                                      12,
-                                    ).copyWith(color: i == tab ? glow : silver),
-                                  ),
-                                  const SizedBox(height: 7),
+                                  const SizedBox(height: 14),
                                   Container(
                                     height: 2,
                                     width: 28,
@@ -233,42 +212,6 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                   ),
                 ),
               ),
-      ),
-    );
-  }
-}
-
-class _Compass extends StatelessWidget {
-  const _Compass({required this.active});
-  final bool active;
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final glow = scheme.onTertiary;
-    return Container(
-      height: 50,
-      width: 50,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: active
-              ? [glow, scheme.tertiaryContainer]
-              : const [Color(0xff58616b), graphite, Color(0xff41454e)],
-        ),
-        border: Border.all(color: glow, width: 1.5),
-        boxShadow: [
-          BoxShadow(
-            color: glow.withValues(alpha: active ? .4 : .16),
-            blurRadius: 14,
-          ),
-        ],
-      ),
-      child: Icon(
-        Icons.navigation_rounded,
-        size: 29,
-        color: active ? char : glow,
       ),
     );
   }

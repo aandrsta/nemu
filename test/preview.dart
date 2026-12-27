@@ -14,6 +14,17 @@ void main() {
   testWidgets('preview', (tester) async {
     tSize(tester);
     await tester.runAsync(() async {
+      // Widget tests don't normally have access to the OS emoji fallback.
+      if (Platform.isWindows) {
+        final font = File(
+          '${Platform.environment['WINDIR']}/Fonts/seguiemj.ttf',
+        );
+        if (await font.exists()) {
+          final emoji = FontLoader('Segoe UI Emoji')
+            ..addFont(font.readAsBytes().then(ByteData.sublistView));
+          await emoji.load();
+        }
+      }
       for (final (family, file) in [
         ('ChakraPetch', 'ChakraPetch-Medium.ttf'),
         ('ChakraPetch', 'ChakraPetch-Bold.ttf'),
@@ -77,9 +88,9 @@ void main() {
     await shot('night');
     hour = 10;
     await tester.pump(const Duration(minutes: 1));
-    await tester.tap(find.text('Jelajah'));
+    await tester.tap(find.text('jelajah'));
     await shot('atlas');
-    await tester.tap(find.byTooltip('Perbesar peta'));
+    await tester.tap(find.byTooltip('perbesar peta'));
     await shot('overview');
     await tester.tap(
       find.descendant(
@@ -90,20 +101,20 @@ void main() {
     await tester.pumpAndSettle();
     await shot('locked');
     for (final (tab, name) in [
-      ('Tas', 'bag'),
-      ('Jurnal', 'journal'),
-      ('Dunia', 'world'),
-      ('Rumah', 'back'),
+      ('tas', 'bag'),
+      ('jurnal', 'journal'),
+      ('dunia', 'world'),
+      ('rumah', 'back'),
     ]) {
       await tester.tap(find.text(tab));
       await shot(name);
     }
-    await tester.tap(find.byTooltip('Pengaturan'));
+    await tester.tap(find.byTooltip('pengaturan'));
     await shot('settings');
-    await tester.tap(find.byTooltip('Kembali'));
+    await tester.tap(find.text('kembali'));
     await tester.pump();
     await g.start(0);
-    await tester.tap(find.text('Jelajah'));
+    await tester.tap(find.text('jelajah'));
     await shot('journey');
     await g.reveal(0);
     await g.reveal(2);
@@ -112,16 +123,16 @@ void main() {
     await g.finish(g.active!.id);
     await shot('result');
     await g.dismiss();
-    await tester.tap(find.text('Tas'));
+    await tester.tap(find.text('tas'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await shot('inventory');
-    await tester.tap(find.textContaining('Pasang di').first);
+    await tester.tap(find.textContaining('pasang di').first);
     await shot('compare');
     await tester.tapAt(const Offset(8, 8));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(find.text('Jelajah'));
+    await tester.tap(find.text('jelajah'));
     await tester.pump();
     await tester.tap(find.byKey(const ValueKey('site-1')));
     await shot('bay');

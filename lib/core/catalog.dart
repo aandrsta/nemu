@@ -4,37 +4,37 @@ import 'dart:typed_data';
 import '../features/exploration/track.dart';
 
 const stepsPerFind = 250, maxFinds = 3;
-const areas = ['Kebun Embun', 'Teluk Kerang', 'Kota Lentera'];
+const areas = ['kebun embun', 'teluk kerang', 'kota lentera'];
 const thresholds = [0, 2, 5];
-const slots = ['Jendela', 'Meja', 'Lantai', 'Dinding'];
+const slots = ['jendela', 'meja', 'lantai', 'dinding'];
 // Stable IDs. Append new entries without changing the order of the originals.
 const items = [
-  'Bunga mentari',
-  'Jamur merah',
-  'Pakis kecil',
-  'Lukisan bukit',
-  'Kerang mutiara',
-  'Kapal kayu',
-  'Peti pelaut',
-  'Bintang laut',
-  'Lampu kunang-kunang',
-  'Jam mungil',
-  'Radio senja',
-  'Bulan sabit',
+  'bunga mentari',
+  'jamur merah',
+  'pakis kecil',
+  'lukisan bukit',
+  'kerang mutiara',
+  'kapal kayu',
+  'peti pelaut',
+  'bintang laut',
+  'lampu kunang-kunang',
+  'jam mungil',
+  'radio senja',
+  'bulan sabit',
 ];
 const stories = [
-  'Tadi aku hampir melewatkan bunga kecil itu. Sekarang dari tempat tidur pun aku bisa melihatnya.',
-  'Di bawah daun lebar ada payung merah mungil. Aku duduk di sana sampai embunnya kering.',
-  'Daun mudanya masih menggulung. Besok pagi kita lihat lagi, ya?',
-  'Aku mencoba mengingat lengkung bukit tadi. Begitu sampai di kamar, langsung kugambar.',
-  'Kalau kudekatkan ke telinga, aku masih bisa mendengar ombak.',
-  'Perahu ini kecil sekali. Apa semut juga suka berlayar?',
-  'Di sela papan ada sedikit pasir. Biar saja, itu bagian dari cerita kita.',
-  'Lima ujungnya mirip bintang yang kulihat dari jendela. Kali ini kutemukan di tepi air.',
-  'Cahayanya berkedip di sela rumput. Sekarang ada setitik malam di kamar kita.',
-  'Aku mengikuti suara tik-tik sampai ke ujung gang. Ternyata ada jam sekecil telapak kakiku.',
-  'Kita berhenti sebentar saat radio tua itu berbunyi. Ekorku masih bergoyang sejak tadi.',
-  'Di antara atap toko kulihat hiasan bulan. Seperti senyum kecil yang bisa dibawa pulang.',
+  'tadi aku hampir melewatkan bunga kecil itu. sekarang dari tempat tidur pun aku bisa melihatnya.',
+  'di bawah daun lebar ada payung merah mungil. aku duduk di sana sampai embunnya kering.',
+  'daun mudanya masih menggulung. besok pagi kita lihat lagi, ya?',
+  'aku mencoba mengingat lengkung bukit tadi. begitu sampai di kamar, langsung kugambar.',
+  'kalau kudekatkan ke telinga, aku masih bisa mendengar ombak.',
+  'perahu ini kecil sekali. apa semut juga suka berlayar?',
+  'di sela papan ada sedikit pasir. biar saja, itu bagian dari cerita kita.',
+  'lima ujungnya mirip bintang yang kulihat dari jendela. kali ini kutemukan di tepi air.',
+  'cahayanya berkedip di sela rumput. sekarang ada setitik malam di kamar kita.',
+  'aku mengikuti suara tik-tik sampai ke ujung gang. ternyata ada jam sekecil telapak kakiku.',
+  'kita berhenti sebentar saat radio tua itu berbunyi. ekorku masih bergoyang sejak tadi.',
+  'di antara atap toko kulihat hiasan bulan. seperti senyum kecil yang bisa dibawa pulang.',
 ];
 String dateLabel(int ms, int offset) {
   final d = DateTime.fromMillisecondsSinceEpoch(
@@ -42,18 +42,18 @@ String dateLabel(int ms, int offset) {
     isUtc: true,
   ).add(Duration(minutes: offset));
   const m = [
-    'Jan',
-    'Feb',
-    'Mar',
-    'Apr',
-    'Mei',
-    'Jun',
-    'Jul',
-    'Agu',
-    'Sep',
-    'Okt',
-    'Nov',
-    'Des',
+    'jan',
+    'feb',
+    'mar',
+    'apr',
+    'mei',
+    'jun',
+    'jul',
+    'agu',
+    'sep',
+    'okt',
+    'nov',
+    'des',
   ];
   return '${d.day} ${m[d.month - 1]} ${d.year} · ${d.hour.toString().padLeft(2, '0')}.${d.minute.toString().padLeft(2, '0')}';
 }
@@ -81,7 +81,7 @@ class Trip {
   String get story => data['story'];
   String get name => data['name'];
   String copy(int index) => '$id/$index';
-  String get mode => walking ? 'Jalan bersama' : 'Jelajah dari rumah';
+  String get mode => walking ? 'jalan bersama' : 'jelajah dari rumah';
 }
 
 class Keepsake {

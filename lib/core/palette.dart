@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-// Anodized metal remains neutral. The light reflected by it varies with the hour.
+// Cool greys stay neutral as the light changes throughout the day.
 const graphite = Color(0xff25282e),
     titanium = Color(0xff858c95),
     silver = Color(0xffcbd0d6),
@@ -9,47 +9,43 @@ const graphite = Color(0xff25282e),
 enum Daylight {
   morning(
     'Pagi',
-    0xff499b91,
-    0xffc7ffda,
-    0xffdce3e2,
-    0xff125952,
-    0xff273537,
-    0xff242b2d,
-    0xff55f3cf,
-    0xffb3ffdf,
+    0xff848b94,
+    0xffeef0f3,
+    0xffe3e6ea,
+    0xff30343a,
+    0xff454a51,
+    0xff25282e,
+    0xfff5f6f8,
   ),
   noon(
     'Siang',
-    0xff389abb,
-    0xffc8f8ff,
-    0xffdce1e6,
-    0xff135769,
-    0xff262f39,
-    0xff24282e,
-    0xff57e8ff,
-    0xffb5f6ff,
+    0xffa5abb3,
+    0xffffffff,
+    0xffebeef1,
+    0xff363a40,
+    0xff4b5057,
+    0xff292c32,
+    0xffffffff,
   ),
   sunset(
     'Senja',
-    0xff956597,
-    0xffffa67f,
-    0xffe5dfdf,
-    0xff85415a,
-    0xff3a2e3a,
-    0xff2c272c,
-    0xffffa67f,
-    0xffffc0c7,
+    0xff5e636b,
+    0xffd4d7db,
+    0xffdcdfe3,
+    0xff2a2d33,
+    0xff3e4249,
+    0xff22252a,
+    0xffe6e9ed,
   ),
   night(
     'Malam',
-    0xff312346,
-    0xff976fba,
-    0xffd9d7e0,
-    0xff5e4386,
-    0xff322d40,
-    0xff26252d,
-    0xffc8a5ff,
-    0xffe5d7ff,
+    0xff22252a,
+    0xff656a73,
+    0xffd0d4da,
+    0xff25282e,
+    0xff363a40,
+    0xff191c21,
+    0xffdce0e6,
   );
 
   const Daylight(
@@ -61,10 +57,9 @@ enum Daylight {
     this.secondary,
     this.ink,
     this.neon,
-    this.highlight,
   );
   final String label;
-  final int zenith, horizon, page, primary, secondary, ink, neon, highlight;
+  final int zenith, horizon, page, primary, secondary, ink, neon;
   int beam(int alpha) => (alpha << 24) | (neon & 0xffffff);
   static Daylight at(int hour) => switch (hour) {
     >= 5 && < 11 => morning,
@@ -74,5 +69,5 @@ enum Daylight {
   };
 }
 
-const regionColors = [Color(0xff00665b), Color(0xff155a77), Color(0xff784366)];
-const regionTints = [Color(0xffcff3e7), Color(0xffd8ecf6), Color(0xfff2ddeb)];
+const regionColors = [graphite, Color(0xff40454d), Color(0xff34383f)];
+const regionTints = [Color(0xffe6e9ed), Color(0xffdce0e5), silver];

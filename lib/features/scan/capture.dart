@@ -116,7 +116,7 @@ class _LensState extends State<Lens> with WidgetsBindingObserver {
       if (mounted) {
         setState(() => taking = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Foto belum berhasil. Coba lagi.')),
+          const SnackBar(content: Text('foto belum berhasil. coba lagi.')),
         );
       }
     }
@@ -132,10 +132,10 @@ class _LensState extends State<Lens> with WidgetsBindingObserver {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text(
-                'Kamera belum tersedia. Periksa izin kamera Nemu di pengaturan HP. Kamu tetap bisa menjelajah.',
+                'kamera belum tersedia. periksa izin kamera nemu di pengaturan hp. kamu tetap bisa menjelajah.',
               ),
               gap,
-              ActionBtn('Coba lagi', () {
+              ActionBtn('coba lagi', () {
                 setState(() => failed = false);
                 open();
               }),
@@ -152,7 +152,7 @@ class _LensState extends State<Lens> with WidgetsBindingObserver {
         const Padding(
           padding: pad,
           child: Text(
-            'Berhenti dulu, lalu arahkan kamera ke satu benda',
+            'berhenti dulu, lalu arahkan kamera ke satu benda',
             style: bold,
             textAlign: TextAlign.center,
           ),
@@ -170,8 +170,7 @@ class _LensState extends State<Lens> with WidgetsBindingObserver {
                       aspectRatio: 1,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          border: Border.all(color: mint, width: 2),
-                          borderRadius: corners,
+                          border: Border.all(color: milk, width: 2),
                         ),
                       ),
                     ),
@@ -184,7 +183,7 @@ class _LensState extends State<Lens> with WidgetsBindingObserver {
         Padding(
           padding: pad,
           child: ActionBtn(
-            taking ? 'Memotret…' : 'Ambil foto',
+            taking ? 'memotret…' : 'ambil foto',
             taking ? null : shoot,
           ),
         ),

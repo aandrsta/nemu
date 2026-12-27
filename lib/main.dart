@@ -59,7 +59,7 @@ class _BootState extends State<Boot> {
                         future = open();
                       });
                     },
-                    child: const Text('Gagal membuka data. Coba lagi'),
+                    child: const Text('gagal membuka data. coba lagi'),
                   )
                 : const CircularProgressIndicator(),
           ),

@@ -51,9 +51,9 @@ void _sky(Art a, Daylight light) {
     light.zenith,
     light.horizon,
   );
-  a.glow(301, 137, 96, 0x99fff4c2);
-  a.oval(301, 137, 38, 38, 0xfffffbdb);
-  if (light == Daylight.night) a.oval(313, 125, 33, 33, 0xff69507c);
+  a.glow(301, 137, 96, 0x99ffffff);
+  a.oval(301, 137, 38, 38, 0xfff5f6f8);
+  if (light == Daylight.night) a.oval(313, 125, 33, 33, 0xff464a52);
   for (final (x, y) in [
     (24.0, 122.0),
     (58.0, 171.0),
@@ -63,7 +63,7 @@ void _sky(Art a, Daylight light) {
     (335.0, 73.0),
     (154.0, 152.0),
   ]) {
-    a.star(x, y, 5, 0xeaffffed);
+    a.star(x, y, 5, 0xeaffffff);
   }
   a.path(
     Path()
@@ -72,7 +72,7 @@ void _sky(Art a, Daylight light) {
       ..quadraticBezierTo(290, 145, 390, 200)
       ..lineTo(390, 261)
       ..lineTo(0, 261),
-    0x44385958,
+    0x4440454c,
   );
   for (final (x, w, h) in [
     (0.0, 24.0, 92.0),
@@ -86,8 +86,8 @@ void _sky(Art a, Daylight light) {
     (333.0, 31.0, 72.0),
     (370.0, 25.0, 117.0),
   ]) {
-    a.box(x, 260 - h, w, h + 15, 9, 0x77343a42);
-    a.line(x + 5, 274 - h, x + 5, 255, 0xa9ffffda, 1.4);
+    a.box(x, 260 - h, w, h + 15, 0, 0x77343a42);
+    a.line(x + 5, 274 - h, x + 5, 255, 0xa9ffffff, 1.4);
     a.line(x + 9, 274 - h, x + 9, 255, 0x66ffffff, 1.2);
   }
 }
@@ -159,17 +159,17 @@ class DistrictMap extends CustomPainter {
         bay = field && selected == 1,
         town = field && selected == 2;
     final land = town
-        ? 0xffb8b6c0
+        ? 0xffb6bbc2
         : bay
-        ? 0xffe1daca
+        ? 0xffe3e5e8
         : garden
-        ? 0xff96dabc
-        : 0xffc5dcd4;
+        ? 0xffccd1d7
+        : 0xffd8dce1;
     final forest = town
-        ? 0xff895874
+        ? 0xff555b64
         : bay
-        ? 0xff47aa9a
-        : 0xff379f7d;
+        ? 0xff7f8791
+        : 0xff626a74;
     _sky(a, light);
     a.wash(
       Path()
@@ -179,17 +179,17 @@ class DistrictMap extends CustomPainter {
         ..lineTo(0, 450),
       land,
       town
-          ? 0xff716a80
+          ? 0xff6c727c
           : bay
-          ? 0xffbfae99
+          ? 0xffb9bec5
           : garden
-          ? 0xff60b79a
-          : 0xff8fbcb2,
+          ? 0xff969ea8
+          : 0xffacb3bc,
     );
     // The skyline sits behind a line of low hills along the horizon.
-    a.glow(285, 48, 57, 0xaafff8cc);
-    a.oval(285, 48, 20, 20, 0xfffff5cb);
-    if (light == Daylight.night) a.oval(291, 42, 17, 17, 0xff6b507c);
+    a.glow(285, 48, 57, 0xaaffffff);
+    a.oval(285, 48, 20, 20, 0xfff5f6f8);
+    if (light == Daylight.night) a.oval(291, 42, 17, 17, 0xff33373e);
     a.path(
       Path()
         ..moveTo(0, 60)
@@ -197,7 +197,7 @@ class DistrictMap extends CustomPainter {
         ..cubicTo(204, 48, 273, 85, 390, 36)
         ..lineTo(390, 98)
         ..quadraticBezierTo(210, 67, 0, 95),
-      0x66307272,
+      0x66535a64,
     );
     a.path(
       Path()
@@ -205,7 +205,7 @@ class DistrictMap extends CustomPainter {
         ..cubicTo(158, 100, 180, 32, 390, 83)
         ..lineTo(390, 107)
         ..quadraticBezierTo(220, 69, 0, 112),
-      0x55406e62,
+      0x55363c43,
     );
     // The two banks and bridges follow a fixed course through all three regions.
     final river = Path()
@@ -217,10 +217,10 @@ class DistrictMap extends CustomPainter {
         : garden
         ? 32.0
         : 69.0;
-    a.path(river, 0xffdce1da, width + 18);
-    a.path(river, 0xff41899a, width + 4);
-    a.path(river, 0xff75cfd6, width - 5);
-    a.path(river, 0x774db8cf, width * .55);
+    a.path(river, 0xfff5f6f8, width + 18);
+    a.path(river, 0xff4b515c, width + 4);
+    a.path(river, 0xff89919b, width - 5);
+    a.path(river, 0x77646b74, width * .55);
     for (final (x, y) in [
       (343.0, 122.0),
       (305.0, 151.0),
@@ -233,10 +233,10 @@ class DistrictMap extends CustomPainter {
       a.line(x - 3, y + 4, x + 17, y + 4, 0x8affffff, 1);
     }
     void road(Path p, double width) {
-      a.path(p, 0x5020484a, width + 4);
+      a.path(p, 0x5025282e, width + 4);
       a.path(p, 0xfff9fafc, width + 1);
       a.path(p, 0xffb2bac2, width - 4);
-      a.path(p, 0xcaffffed, 1);
+      a.path(p, 0xcaffffff, 1);
     }
 
     road(
@@ -253,12 +253,12 @@ class DistrictMap extends CustomPainter {
         ..quadraticBezierTo(222, 164, 221, 85),
       10,
     );
-    a.oval(221, 85, 15, 6, 0xff35575d);
-    a.oval(221, 83, 15, 6, 0xffbdf8df);
-    a.oval(221, 83, 9, 3, 0xff409789);
-    a.line(221, 83, 221, 49, 0xff35575d, 3);
-    a.glow(221, 51, 19, 0xffffde8f);
-    a.star(221, 51, 7, 0xffffffde);
+    a.oval(221, 85, 15, 6, 0xff393e45);
+    a.oval(221, 83, 15, 6, 0xffe6e9ec);
+    a.oval(221, 83, 9, 3, 0xff858c95);
+    a.line(221, 83, 221, 49, 0xff393e45, 3);
+    a.glow(221, 51, 19, 0xffffffff);
+    a.star(221, 51, 7, 0xffffffff);
     road(
       Path()
         ..moveTo(-20, 305)
@@ -272,23 +272,18 @@ class DistrictMap extends CustomPainter {
         ..quadraticBezierTo(338, 344, 405, 300),
       13,
     );
-    // Lighthouse district with warm window strips.
+    // Lighthouse district with narrow light strips.
     void tower(double x, double y, double w, double h) {
-      a.oval(x + w * .65, y, w * .75, w * .25, 0x33224242);
-      a.box(x, y - h, w, h, w * .28, 0xff4e505f);
+      a.oval(x + w * .65, y, w * .75, w * .25, 0x3325282e);
+      a.box(x, y - h, w, h, 0, 0xff4c5057);
       a.wash(
-        Path()..addRRect(
-          RRect.fromRectAndRadius(
-            Rect.fromLTWH(x, y - h, w * .72, h),
-            Radius.circular(w * .27),
-          ),
-        ),
-        0xffc8cad4,
-        0xff6c7183,
+        Path()..addRect(Rect.fromLTWH(x, y - h, w * .72, h)),
+        0xffcbd0d6,
+        0xff707680,
       );
-      a.oval(x + w / 2, y - h + 4, w / 2, 5, 0xffebedf1);
-      a.line(x + w * .23, y - h + 13, x + w * .23, y - 6, 0xffffd68c, 2);
-      a.line(x + w * .49, y - h + 13, x + w * .49, y - 6, 0xffbbf3ff, 1.7);
+      a.box(x, y - h, w, 4, 0, 0xffebedf1);
+      a.line(x + w * .23, y - h + 13, x + w * .23, y - 6, 0xfff5f6f8, 2);
+      a.line(x + w * .49, y - h + 13, x + w * .49, y - 6, 0xffd9dde1, 1.7);
     }
 
     if (!garden && !bay) {
@@ -316,16 +311,16 @@ class DistrictMap extends CustomPainter {
       c.save();
       c.translate(x, y);
       c.scale(size);
-      a.oval(4, 1, 31, 11, 0x33104846);
+      a.oval(4, 1, 31, 11, 0x3325282e);
       for (final (u, v, h) in [
         (-13.0, 0.0, 17.0),
         (4.0, -4.0, 26.0),
         (18.0, 4.0, 15.0),
       ]) {
-        a.line(u, v - h, u, v, 0xff345f57, 3.6);
+        a.line(u, v - h, u, v, 0xff34383f, 3.6);
         a.oval(u, v - h, h * .56, h * .81, forest);
-        a.oval(u - 2, v - h - 4, h * .45, h * .58, 0xff72c39c);
-        a.oval(u - h * .17, v - h * 1.43, h * .18, h * .13, 0xffbcf3bb);
+        a.oval(u - 2, v - h - 4, h * .45, h * .58, 0xff9da4ac);
+        a.oval(u - h * .17, v - h * 1.43, h * .18, h * .13, 0xffdce0e6);
       }
       c.restore();
     }
@@ -355,7 +350,7 @@ class DistrictMap extends CustomPainter {
       a.item(7, const Rect.fromLTWH(97, 226, 24, 22));
       a.item(4, const Rect.fromLTWH(272, 403, 22, 19));
     } else if (!garden) {
-      a.line(24, 131, 24, 154, 0xff5c355e, 2);
+      a.line(24, 131, 24, 154, 0xff35383e, 2);
       a.item(8, const Rect.fromLTWH(15, 122, 17, 22));
     }
     for (final (x, y) in [
@@ -365,14 +360,14 @@ class DistrictMap extends CustomPainter {
       (92.0, 414.0),
       (254.0, 295.0),
     ]) {
-      a.star(x, y, 6, 0xfffff3ae);
+      a.star(x, y, 6, 0xfff5f6f8);
       a.star(x + 9, y + 6, 3, 0xffffffff);
     }
     if (light == Daylight.night || light == Daylight.sunset) {
       c.drawColor(
         light == Daylight.night
-            ? const Color(0x79332250)
-            : const Color(0x41e86d4d),
+            ? const Color(0x79191c21)
+            : const Color(0x41555a63),
         BlendMode.srcOver,
       );
     }
@@ -426,19 +421,8 @@ class DistrictMap extends CustomPainter {
         c.translate(0, -p.dy);
         final active = i == selected;
         final glow = active ? Color(light.neon) : _white;
-        c.drawOval(
-          Rect.fromCenter(center: p, width: 80, height: 27),
-          _pen(const Color(0x6b25435c)),
-        );
-        _rings(c, p, active ? 44 : 30, glow, tilt: .42);
-        c.drawLine(p, p - const Offset(0, 29), _pen(glow, 4));
-        if (active) {
-          c.drawCircle(
-            p - const Offset(0, 45),
-            35,
-            _pen(Color(light.beam(92))),
-          );
-        }
+        c.drawLine(p, p - const Offset(0, 29), _pen(graphite, 5));
+        c.drawLine(p, p - const Offset(0, 29), _pen(glow, active ? 3 : 1));
         c.restore();
       }
     }

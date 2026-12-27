@@ -278,34 +278,8 @@ class ScanStage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     height: 204,
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(24),
-      gradient: RadialGradient(
-        radius: .85,
-        colors: [
-          const Color(0xfffff4d8),
-          Theme.of(context).scaffoldBackgroundColor,
-          Theme.of(context).colorScheme.primaryContainer,
-        ],
-      ),
-    ),
-    child: Stack(
-      alignment: Alignment.center,
-      children: [
-        Positioned(
-          bottom: 20,
-          child: Container(
-            width: 180,
-            height: 29,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(90),
-              color: const Color(0x19003330),
-              border: Border.all(color: Colors.white, width: 2),
-            ),
-          ),
-        ),
-        child,
-      ],
-    ),
+    color: Theme.of(context).colorScheme.primaryContainer,
+    alignment: Alignment.center,
+    child: child,
   );
 }

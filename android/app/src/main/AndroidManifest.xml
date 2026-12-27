@@ -21,7 +21,7 @@
         android:allowBackup="false"
         android:fullBackupContent="@xml/backup_rules"
         android:dataExtractionRules="@xml/data_extraction_rules"
-        android:label="Nemu"
+        android:label="nemu"
         android:name="${applicationName}"
         android:icon="@drawable/nemu">
         <service android:name=".WalkService" android:foregroundServiceType="health|location" android:exported="false" />

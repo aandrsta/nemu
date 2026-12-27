@@ -4,10 +4,55 @@ import 'package:nemu/app.dart';
 import 'package:nemu/core/game.dart';
 import 'package:nemu/core/palette.dart';
 import 'package:nemu/core/scenery.dart';
+import 'package:nemu/core/ui.dart';
 
 import 'fixture.dart';
 
 void main() {
+  test('neutral surfaces and square controls throughout the day', () {
+    // Titanium is the coolest grey in the base palette (#858C95).
+    const maxChannelSpread = (0x95 - 0x85) / 255;
+    for (final light in Daylight.values) {
+      final data = theme(light);
+      final colors = data.colorScheme;
+      for (final color in [
+        data.scaffoldBackgroundColor,
+        colors.surface,
+        colors.primary,
+        colors.secondary,
+        colors.tertiary,
+        colors.onTertiary,
+        colors.primaryContainer,
+        colors.secondaryContainer,
+        Color(light.zenith),
+        Color(light.horizon),
+        ...regionColors,
+        ...regionTints,
+      ]) {
+        final channels = [color.r, color.g, color.b]..sort();
+        expect(
+          channels.last - channels.first,
+          lessThanOrEqualTo(maxChannelSpread),
+          reason: '$light $color',
+        );
+      }
+      for (final shape in [
+        data.filledButtonTheme.style!.shape!.resolve({}),
+        data.textButtonTheme.style!.shape!.resolve({}),
+        data.chipTheme.shape,
+        data.dialogTheme.shape,
+        data.bottomSheetTheme.shape,
+      ]) {
+        expect(
+          (shape as RoundedRectangleBorder).borderRadius,
+          BorderRadius.zero,
+        );
+      }
+      final input = data.inputDecorationTheme.border! as OutlineInputBorder;
+      expect(input.borderRadius, BorderRadius.zero);
+    }
+  });
+
   test('local palette boundaries and action contrast', () {
     expect(
       [
@@ -63,12 +108,16 @@ void main() {
       await game.skip();
       await game.motion();
       await t.pumpWidget(Nemu(game));
-      await t.tap(find.text('Jelajah'));
+      expect(find.text('mochi'), findsOneWidget);
+      expect(game.name, 'Mochi');
+      expect(find.byType(Icon), findsNothing);
+      await t.tap(find.text('jelajah'));
       await t.pumpAndSettle();
+      expect(find.byType(Icon), findsNothing);
       for (final label in [
-        'Jelajah dari rumah',
-        'Jalan bersama',
-        'Scan Benda',
+        'jelajah dari rumah',
+        'jalan bersama',
+        'scan benda',
       ]) {
         final button = find.widgetWithText(FilledButton, label);
         if (scale != 1) {
@@ -79,7 +128,7 @@ void main() {
         expect(
           t.getRect(button).bottom,
           lessThanOrEqualTo(
-            t.getTopLeft(find.byIcon(Icons.navigation_rounded)).dy,
+            t.getTopLeft(find.widgetWithText(InkWell, 'jelajah').last).dy,
           ),
         );
       }

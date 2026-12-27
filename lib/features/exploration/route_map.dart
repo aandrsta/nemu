@@ -65,18 +65,16 @@ class _RouteMapState extends State<RouteMap> {
     if (points.isEmpty) {
       return Container(
         height: 190,
-        color: sky,
+        color: mist,
         alignment: Alignment.center,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.satellite_alt, size: 36),
-            gap,
             Text(
-              widget.live ? 'Mencari sinyal GPS…' : 'Belum ada titik GPS',
+              widget.live ? 'mencari sinyal gps…' : 'belum ada titik gps',
               style: bold,
             ),
-            if (widget.live) const Text('Coba ke tempat terbuka.'),
+            if (widget.live) const Text('coba ke tempat terbuka.'),
           ],
         ),
       );
@@ -97,8 +95,7 @@ class _RouteMapState extends State<RouteMap> {
     );
     return SizedBox(
       height: 300,
-      child: ClipRRect(
-        borderRadius: corners,
+      child: ClipRect(
         child: Stack(
           children: [
             FlutterMap(
@@ -109,7 +106,7 @@ class _RouteMapState extends State<RouteMap> {
                 initialCameraFit: widget.live || points.length < 2 ? null : fit,
                 minZoom: 3,
                 maxZoom: 19,
-                backgroundColor: sky,
+                backgroundColor: mist,
                 interactionOptions: const InteractionOptions(
                   flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
                 ),
@@ -118,12 +115,19 @@ class _RouteMapState extends State<RouteMap> {
                 },
               ),
               children: [
-                TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                  userAgentPackageName: 'com.dimsseung.nemu',
-                  tileProvider: tiles,
-                  panBuffer: 0,
-                  maxNativeZoom: 19,
+                ColorFiltered(
+                  colorFilter: const ColorFilter.mode(
+                    Colors.white,
+                    BlendMode.saturation,
+                  ),
+                  child: TileLayer(
+                    urlTemplate:
+                        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                    userAgentPackageName: 'com.dimsseung.nemu',
+                    tileProvider: tiles,
+                    panBuffer: 0,
+                    maxNativeZoom: 19,
+                  ),
                 ),
                 PolylineLayer(
                   polylines: [
@@ -131,7 +135,7 @@ class _RouteMapState extends State<RouteMap> {
                       if (part.length > 1)
                         Polyline(
                           points: part,
-                          color: mint,
+                          color: milk,
                           strokeWidth: 5,
                           borderStrokeWidth: 2,
                           borderColor: accent,
@@ -146,8 +150,8 @@ class _RouteMapState extends State<RouteMap> {
                       width: 32,
                       height: 36,
                       child: const Tooltip(
-                        message: 'Awal',
-                        child: Icon(Icons.flag, color: accent, size: 32),
+                        message: 'awal',
+                        child: GameEmoji('🚩', 28),
                       ),
                     ),
                     Marker(
@@ -159,19 +163,12 @@ class _RouteMapState extends State<RouteMap> {
                       height: 44,
                       child: widget.live
                           ? const DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: mist,
-                                shape: BoxShape.circle,
-                              ),
+                              decoration: BoxDecoration(color: mist),
                               child: CustomPaint(painter: _Companion()),
                             )
                           : const Tooltip(
-                              message: 'Akhir',
-                              child: Icon(
-                                Icons.location_on,
-                                color: red,
-                                size: 36,
-                              ),
+                              message: 'akhir',
+                              child: GameEmoji('📍', 32),
                             ),
                     ),
                     for (final f in widget.finds)
@@ -182,13 +179,12 @@ class _RouteMapState extends State<RouteMap> {
                           height: 48,
                           alignment: Alignment.bottomCenter,
                           child: Tooltip(
-                            message: f.label,
+                            message: f.label.toLowerCase(),
                             child: GestureDetector(
                               onTap: () => widget.inspect(f),
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
                                   color: milk,
-                                  borderRadius: corners,
                                   border: Border.all(color: accent),
                                 ),
                                 child: keepsakeArt(f),
@@ -204,8 +200,8 @@ class _RouteMapState extends State<RouteMap> {
               right: 8,
               top: 8,
               child: hudButton(
-                widget.live ? 'Posisi saya' : 'Seluruh jalur',
-                widget.live ? Icons.my_location : Icons.fit_screen,
+                widget.live ? 'posisi saya' : 'seluruh jalur',
+                widget.live ? 'posisi' : 'jalur',
                 () {
                   follow = true;
                   if (widget.live || points.length < 2) {
@@ -274,18 +270,18 @@ class WalkStats extends StatelessWidget {
           Row(
             children: [
               cell(
-                'Jarak · km',
+                'jarak · km',
                 (t.metres / 1000).toStringAsFixed(2).replaceAll('.', ','),
               ),
-              cell('Waktu aktif', timerText(ms ~/ 1000)),
+              cell('waktu aktif', timerText(ms ~/ 1000)),
             ],
           ),
           const Divider(height: 22),
           Row(
             children: [
-              cell('Pace · menit/km', pace(ms, t.metres)),
+              cell('pace · menit/km', pace(ms, t.metres)),
               cell(
-                'Langkah',
+                'langkah',
                 t.data['counting'] == false && t.steps == 0
                     ? '—'
                     : '${t.steps}',
