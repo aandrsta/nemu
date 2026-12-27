@@ -56,9 +56,9 @@ jobs:
           EOF
 
       - name: build release apk
+        # Flutter must regenerate the Android plugin registrant without dev dependencies.
         run: |
-          flutter pub get
-          flutter build apk --release --target-platform android-arm64 --no-pub
+          flutter build apk --release --target-platform android-arm64
           mv build/app/outputs/flutter-apk/app-release.apk nemu-${GITHUB_REF_NAME}-arm64-v8a.apk
 
       - name: publish to gh releases
