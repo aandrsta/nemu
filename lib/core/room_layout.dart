@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-/// Coordinates refer to the unscaled pixel grid, with the origin at the top left.
+/// Coordinates refer to the room artboard, with the origin at the top left.
 abstract final class RoomLayout {
   static const size = Size(180, 144);
-  static const scale = 2;
+
   static const petScale = 1.55;
   static const sill = Rect.fromLTWH(25, 63, 53, 4);
   static const desk = Rect.fromLTWH(116, 80, 41, 6);
@@ -13,23 +13,21 @@ abstract final class RoomLayout {
   static const feet = [
     Offset(60, 63),
     Offset(136, 81),
-    Offset(68, 112),
+    Offset(68, 114),
     Offset(128, 44),
   ];
   static Rect bounds(int id) {
-    final sprite = sprites[id];
     final foot = feet[id % feet.length];
-    final w = sprite.first.length * scale.toDouble();
-    final h = sprite.length * scale.toDouble();
-    return Rect.fromLTWH(foot.dx - w / 2, foot.dy - h, w, h);
+    final Size(:width, :height) = decorationSizes[id];
+    return Rect.fromLTWH(foot.dx - width / 2, foot.dy - height, width, height);
   }
 
   static Offset pet(double progress) {
     // Walk up the centre of the rug before turning towards the window.
     final turn = ((progress - .75) * 4).clamp(0.0, 1.0);
     return Offset(
-      94 - (3 * progress + 8 * turn).roundToDouble(),
-      110 - (20 * (progress / .75).clamp(0.0, 1.0)).roundToDouble(),
+      94 - (3 * progress + 8 * turn),
+      110 - (20 * (progress / .75).clamp(0.0, 1.0)),
     );
   }
 
@@ -63,50 +61,18 @@ abstract final class RoomLayout {
   }
 }
 
-const sprites = [
-  [
-    '  yyy  ',
-    ' yyryy ',
-    '  yyy  ',
-    ' g f g ',
-    '  gfg  ',
-    ' wwwww ',
-    '  rrr  ',
-    '  sss  ',
-  ],
-  ['  rrr  ', ' rwrrw ', 'rrrrrrr', ' mmmmm ', '  www  ', '  wmw  ', '  www  '],
-  [
-    ' g   g ',
-    'fg g gf',
-    '  ggf  ',
-    'g f g g',
-    ' fgfgf ',
-    '  ooo  ',
-    '  rrr  ',
-    '  mmm  ',
-  ],
-  [
-    'mmmmmmmmm',
-    'mbbbbybbm',
-    'mbbbbgbbm',
-    'mbggfgfbm',
-    'mgfffgffm',
-    'mmmmmmmmm',
-  ],
-  ['  www  ', ' wpwpw ', 'pwpppwp', ' pswsp ', '  pwp  ', ' sppps '],
-  ['   m   ', '  wm   ', ' wwmw  ', 'wwwmww ', '   m   ', 'ooooooo', ' mmmmm '],
-  [
-    ' mmmmmmm ',
-    'myoooyoom',
-    'myoooyoom',
-    'mmmmmmmmm',
-    'mooyyyoom',
-    'mooomooom',
-    ' mmmmmmm ',
-  ],
-  ['   y   ', '   y   ', 'yyyooyy', ' ryyor ', '  oyo  ', ' ooyyo ', ' y   y '],
-  ['  mmm  ', '  yyy  ', ' bbbwb ', ' bwyyb ', ' bywbb ', ' bbywb ', '  mmm  '],
-  [' o   o ', 'mmyyymm', ' ywwwy ', ' ywmwy ', ' ywwmy ', ' yyyyy ', ' m   m '],
-  ['      m', '     m ', ' oooooo', ' myyyym', ' mmmmom', ' mwmwom', ' mmmmmm'],
-  ['   yy  ', '  yy   ', ' yy    ', ' yy   w', ' yy    ', ' yyy  y', '  yyyy '],
+// Width and height of each decoration in room coordinates, in catalog order.
+const decorationSizes = [
+  Size(17, 19),
+  Size(17, 16),
+  Size(17, 18),
+  Size(20, 14),
+  Size(17, 15),
+  Size(19, 16),
+  Size(18, 16),
+  Size(18, 15),
+  Size(17, 20),
+  Size(16, 16),
+  Size(17, 17),
+  Size(17, 15),
 ];

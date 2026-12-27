@@ -43,10 +43,24 @@ android {
     }
 }
 
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        // Flutter sets multi-ABI defaults even with --target-platform android-arm64.
+        // Filter transitive native libraries from LiteRT and CameraX at packaging time.
+        variant.packaging.jniLibs.excludes.addAll(
+            listOf("**/armeabi-v7a/*.so", "**/x86/*.so", "**/x86_64/*.so")
+        )
+    }
+}
+
 kotlin {
     compilerOptions {
         jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
     }
+}
+
+dependencies {
+    implementation("org.tensorflow:tensorflow-lite:2.17.0")
 }
 
 flutter {

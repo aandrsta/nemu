@@ -1,4 +1,7 @@
 import 'dart:math';
+import 'dart:typed_data';
+
+import '../features/exploration/track.dart';
 
 const stepsPerFind = 250, maxFinds = 3;
 const areas = ['Kebun Embun', 'Teluk Kerang', 'Kota Lentera'];
@@ -58,7 +61,11 @@ String dateLabel(int ms, int offset) {
 typedef Data = Map<String, dynamic>;
 
 class Trip {
-  Trip(this.data);
+  Trip(this.data, {this.route});
+  final List<Fix>? route;
+  bool get gps => data['gps'] == true;
+  bool get review => data['review'] == true;
+  double get metres => (data['metres'] as num?)?.toDouble() ?? 0;
   final Data data;
   String get id => data['id'];
   int get zone => data['zone'];
@@ -78,10 +85,18 @@ class Trip {
 }
 
 class Keepsake {
-  const Keepsake(this.trip, this.index);
-  final Trip trip;
+  const Keepsake(this.trip, this.index) : scan = null, png = null;
+  const Keepsake.scan(this.scan, this.png) : trip = null, index = -1;
+  final Trip? trip;
   final int index;
-  int get item => trip.finds[index];
-  int get slot => item % slots.length;
-  String get key => trip.copy(index);
+  final Data? scan;
+  final Uint8List? png;
+  int get item => trip?.finds[index] ?? -1;
+  int get slot => scan?['slot'] ?? item % slots.length;
+  String get key => scan?['id'] ?? trip!.copy(index);
+  String get label => scan?['label'] ?? items[item];
+  String get date => trip?.date ?? dateLabel(scan!['time'], scan!['offset']);
+  String get origin => trip == null ? scan!['category'] : areas[trip!.zone];
+  String? get routeId => scan?['route'];
+  int? get pin => scan?['pin'];
 }

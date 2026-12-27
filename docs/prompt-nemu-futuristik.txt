@@ -1,0 +1,28 @@
+PROMPT IMPLEMENTASI UI NEMU
+
+Kamu desainer produk game mobile dan engineer Flutter. Kerjakan langsung di repositori Nemu. Mulai dengan audit perubahan lokal, layar yang sudah ada dan alur pemain. Pertahankan pekerjaan lokal, data SQLite, mekanik, navigasi, izin dan privasi. Bahasa UI Indonesia, singkat dan akrab.
+
+Riset dua referensi resmi ini sebelum merancang.
+• https://scopelyexplore.helpshift.com/hc/en/5-pokemon-go/faq/1084-what-is-the-map-view/
+• https://pokemongo.com/en/rediscovergo
+
+Ambil prinsip Map View berupa avatar sebagai penanda posisi, kontrol di tepi, dan detail yang terbuka saat dibutuhkan. Ambil prinsip Rediscover GO berupa karakter lingkungan yang konsisten dari peta hingga temuan. Buat identitas orisinal Nemu. Jangan salin susunan layar, karakter, ikon, logo atau aset Pokémon GO.
+
+Bayangkan Mochi, kucing jingga berkalung kompas, tinggal di observatorium kecil di atas kota pesisir masa depan. Suasananya tenang dan hangat. Gunakan desain industri futuristik dengan logam satin dan kaca buram. Jadikan abu-abu sebagai dasar permanen. Panel baca memakai putih es #F5F6F8, tepi perak #CBD0D6, rangka titanium #858C95, teks dan navigasi grafit #25282E. Bedakan material melalui pantulan lembut dan garis tepi tipis. Jaga area baca terang. Batasi warna bercahaya pada kompas, indikator aktif, jalur, dan lampu kabin. Biarkan langit serta cahaya mengikuti jam perangkat.
+
+• 05.00–10.59 · Pagi. Langit hijau embun, cahaya mint elektrik #55F3CF.
+• 11.00–15.59 · Siang. Langit aqua cerah, cahaya sian #57E8FF.
+• 16.00–18.59 · Senja. Langit ungu ke persik, cahaya koral #FFA67F.
+• 19.00–04.59 · Malam. Langit plum, cahaya lilac #C8A5FF.
+
+Pertahankan jingga hangat Mochi sebagai titik fokus di tengah logam netral. Hindari dominasi biru malam, neon di seluruh permukaan, dan gradasi pelangi. Gunakan Chakra Petch untuk judul dan angka, Quicksand untuk cerita. Ciptakan kedalaman lewat siluet berlapis, cahaya tepi tipis, bayangan kontak dan bentuk melengkung. Sisakan ruang kosong. Batasi efek cahaya pada fokus interaksi.
+
+Gambar tiap ilustrasi secara manual dengan kurva Bézier, lingkaran, garis anti-alias dan gradasi terarah lewat Flutter CustomPainter atau aset vektor lokal. Tentukan komposisi, titik dan warna secara eksplisit. Tanpa generative design, generator gambar, pola acak, pixel art, sprite kotak, font piksel, voxel, pembesaran nearest-neighbor atau blur untuk menyamarkan piksel. Hindari panel dekoratif bertumpuk dan angka fiktif.
+
+• Pembuka dan Rumah menampilkan Mochi, jendela panorama, cahaya sesuai waktu, empat tempat dekorasi dan dialog pendek. Pertahankan gerakan lembut serta opsi Kurangi gerakan.
+• Jadikan peta fiksi pusat Jelajah. Bedakan Kebun Embun dengan taman hijau, Teluk Kerang dengan air biru dan Kota Lentera dengan menara amber. Beri satu cincin fokus pada pilihan, ikon kunci pada wilayah tertutup, serta panel bawah berisi progres enam petak dan syarat buka. Pada 360 × 800 dengan teks normal, Jelajah dari rumah, Jalan bersama dan Scan Benda harus terlihat tanpa menggulir.
+• Pertahankan urutan Rumah, Tas, Jelajah, Jurnal, Dunia. Beri kompas tengah ruang sentuh sendiri. Pada GPS gunakan hanya koordinat nyata, atribusi peta, status sinyal, jarak, waktu, langkah dan pace. Pisahkan Atlas fiksi dari rekaman GPS.
+• Saat scan, pertahankan pengenalan lokal, kuas, koreksi, catatan dan pilihan slot. Pakai ikon vektor yang telah dirancang atau siluet halus dari pilihan pemain. Jangan simpan foto asli. Tampilkan benda yang sama di kartu, Tas, Jurnal, penanda rute dan kamar. Pertahankan kompatibilitas koleksi lama.
+• Gunakan bentuk dan teks untuk menyampaikan status selain warna. Sediakan target sentuh minimal 48 dp, label pembaca layar dan ruang untuk teks besar. Pertahankan alur panduan, keadaan kosong, izin ditolak dan mode luring.
+
+Jalankan analisis statis, tes widget dan build APK debug. Periksa tangkapan layar pembuka, Rumah siang dan malam, Atlas, sesi, temuan, Tas dan Jurnal. Uji layar kecil serta teks besar. Laporkan sumber, keputusan desain, lokasi pratinjau, hasil pengujian dan hal yang masih memerlukan perangkat fisik.

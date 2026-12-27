@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' as ios;
 import 'package:material_ui/material_ui.dart';
 
 import '../core/game.dart';
+import 'exploration/route_map.dart';
 import '../core/ui.dart';
 
 class Settings extends StatelessWidget {
@@ -69,7 +70,7 @@ class Settings extends StatelessWidget {
           Text('Privasi', style: title(22)),
           small,
           const Text(
-            'Kamar, jurnal, dan perjalanan tersimpan di HP ini. Menghapus aplikasi juga menghapus kenanganmu. Nemu tidak membaca lokasi. Sensor langkah hanya aktif selama sesi Jalan bersama.',
+            'Kamar, jurnal, dan perjalanan tersimpan di HP ini. Menghapus aplikasi juga menghapus kenanganmu. GPS hanya aktif saat kamu merekam rute, juga di layar terkunci. OpenStreetMap menerima IP dan area peta yang ditampilkan. Hapus jalur dan penanda lewat Jurnal. Foto diproses di HP, hanya siluet, warna, pilihan ilustrasi dan catatan yang disimpan.',
           ),
           TextButton(
             onPressed: () async {
@@ -79,7 +80,7 @@ class Settings extends StatelessWidget {
                 'Semua perjalanan, benda, dan teman akan dihapus permanen dari HP ini.',
                 'Hapus semua',
               )) {
-                await g.reset();
+                if (await g.reset()) await clearMapCache();
               }
             },
             child: const Text('Hapus semua data', style: TextStyle(color: red)),

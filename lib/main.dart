@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'app.dart';
 import 'core/database.dart';
 import 'core/game.dart';
+import 'core/ui.dart';
+import 'features/scan/capture.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -27,6 +29,11 @@ class Boot extends StatefulWidget {
 
 class _BootState extends State<Boot> {
   Future<Game> open() async {
+    try {
+      await clearInterruptedPhotos();
+    } on PlatformException {
+      // A missing cache directory must not prevent opening the player profile.
+    }
     final game = Game(await LocalStore.open());
     await game.load();
     return game;
@@ -41,6 +48,7 @@ class _BootState extends State<Boot> {
         return Nemu(s.data!);
       }
       return MaterialApp(
+        theme: theme(),
         debugShowCheckedModeBanner: false,
         home: Scaffold(
           body: Center(

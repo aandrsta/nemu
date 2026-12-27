@@ -66,10 +66,17 @@ void main() {
     await g.finish(g.active!.id);
     await g.place(g.collection.first);
     await shot('home');
+    hour = 13;
+    await tester.pump(const Duration(minutes: 1));
+    await shot('noon');
+    hour = 17;
+    await tester.pump(const Duration(minutes: 1));
+    await shot('sunset');
     hour = 22;
     await tester.pump(const Duration(minutes: 1));
     await shot('night');
     hour = 10;
+    await tester.pump(const Duration(minutes: 1));
     await tester.tap(find.text('Jelajah'));
     await shot('atlas');
     await tester.tap(find.byTooltip('Perbesar peta'));

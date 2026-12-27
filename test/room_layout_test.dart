@@ -10,14 +10,10 @@ import 'fixture.dart';
 
 void main() {
   test('every decoration fits its support throughout the walk', () {
-    expect(items.length, sprites.length);
-    for (final (id, sprite) in sprites.indexed) {
+    expect(items.length, decorationSizes.length);
+    for (final (id, size) in decorationSizes.indexed) {
       final box = RoomLayout.bounds(id);
-      expect(
-        sprite.every((row) => row.length == sprite.first.length),
-        isTrue,
-        reason: items[id],
-      );
+      expect(box.size, size, reason: items[id]);
       final support = [
         RoomLayout.sill,
         RoomLayout.desk,
@@ -76,7 +72,7 @@ void main() {
     },
   );
   testWidgets(
-    'tap each sprite at its visible centre and compare without changing the room',
+    'tap each decoration at its visible centre and compare without changing the room',
     (t) async {
       final g = Game(Memory(), sensor: FakeSteps());
       await g.rename('Mochi');

@@ -1,178 +1,27 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart';
 
 import 'catalog.dart';
+import '../features/scan/scan_art.dart';
 import 'room_layout.dart';
+import 'illustration.dart';
+import 'palette.dart';
 export 'room_layout.dart';
 
-const ink = 0xff463441,
-    bark = 0xff845245,
-    wood = 0xffbd774b,
-    light = 0xffffd68d,
-    snow = 0xfffff3d2,
-    leaf = 0xff477761,
-    bud = 0xff93b751,
-    gold = 0xffffbc40,
-    coral = 0xffe87652,
-    teal = 0xff328783;
+Widget keepsakeArt(Keepsake item, {double size = 46}) => item.png == null
+    ? Toy(item.item, size: size)
+    : ScanArt(item.scan!, item.png!, size: size);
 
-class Brush {
-  Brush(this.c);
-  final Canvas c;
-  final paint = Paint();
-  void r(num x, num y, num w, num h, int color) {
-    c.drawRect(
-      Rect.fromLTWH(x.toDouble(), y.toDouble(), w.toDouble(), h.toDouble()),
-      paint
-        ..color = Color(color)
-        ..isAntiAlias = false,
-    );
-  }
-
-  void stamp(List<String> lines, num x, num y, [int size = 1]) {
-    const colors = {
-      'w': snow,
-      'y': gold,
-      'g': bud,
-      'f': leaf,
-      'm': ink,
-      'o': wood,
-      'r': coral,
-      'p': 0xfff0a29a,
-      'b': 0xff87c9d1,
-      't': light,
-      's': bark,
-    };
-    for (final (i, row) in lines.indexed) {
-      for (var j = 0; j < row.length; j++) {
-        final color = colors[row[j]];
-        if (color != null) {
-          r(x + j * size, y + i * size, size, size, color);
-        }
-      }
-    }
-  }
-
-  void item(int id, num x, num y, [int size = 2]) {
-    final sprite = sprites[id];
-    stamp(
-      sprite,
-      x - (sprite.first.length * size ~/ 2),
-      y - sprite.length * size,
-      size,
-    );
-  }
-
-  void cat(
-    int x,
-    int y,
-    int frame, {
-    bool sleep = false,
-    bool walk = false,
-    bool happy = false,
-  }) {
-    final dy = sleep
-        ? 2
-        : frame % 6 == 2
-        ? 1
-        : 0;
-    r(x - 11, y - 1, 23, 3, 0x45372c31);
-    c.save();
-    c.translate(x.toDouble(), y.toDouble() + dy);
-    final tail = frame % 4 < 2 ? 0 : -2;
-    r(6, -7, 7, 5, ink);
-    r(10, -11 + tail, 5, 8 - tail, ink);
-    r(11, -10 + tail, 3, 6 - tail, light);
-    r(7, -6, 6, 3, wood);
-    r(11, -10 + tail, 3, 3, snow);
-    stamp(
-      [
-        '    mmmmmmmmm    ',
-        '   myytttttyym   ',
-        '   myywwwwwyym   ',
-        '   mtwwwwwwwtm   ',
-        '   mtwwwwwwwtm   ',
-        '   mwwwmmmwwwm   ',
-        '    mmm   mmm    ',
-      ],
-      -8,
-      -7,
-    );
-    if (walk) {
-      r(frame.isEven ? -4 : 2, -2, 4, 3, ink);
-    }
-    stamp(
-      [
-        ' mm           mm ',
-        ' mym         mym ',
-        ' myymmmmmmmmmyym ',
-        ' myptyyoooyytpym ',
-        'myptttofofttttpym',
-        'myytttttwtttttyym',
-        'mtyttttwwwttttytm',
-        'mtttttwwwwwtttttm',
-        'mttttwwwwwwwttttm',
-        'mwppwwwwwwwwwppwm',
-        ' mwwwwwwwwwwwwwm ',
-        '  mwwwwwwwwwwwm  ',
-        '   mmmmmmmmmmm   ',
-      ].map((s) => s.replaceAll('f', 'o')).toList(),
-      -8,
-      -17,
-    );
-    for (final dx in [-4, 4]) {
-      if (sleep || happy || frame % 19 == 3) {
-        r(dx - 1, -9, 3, 1, ink);
-        if (happy) {
-          r(dx, -10, 1, 1, ink);
-        }
-      } else {
-        r(dx, -11, 2, 3, ink);
-        r(dx, -11, 1, 1, snow);
-      }
-    }
-    r(0, -9, 1, 1, bark);
-    r(-1, -8, 1, 1, bark);
-    r(1, -8, 1, 1, bark);
-    r(-3, -5, 7, 1, teal);
-    r(0, -5, 2, 2, gold);
-    if (happy) {
-      stamp(
-        [' rr rr ', 'rrrrrrr', 'rrrrrrr', ' rrrrr ', '  rrr  ', '   r   '],
-        -3,
-        -26 - frame % 2,
-      );
-    }
-    if (sleep) {
-      stamp(['wwww', '  w ', ' w  ', 'wwww'], 9, -22 - frame % 3);
-    }
-    c.restore();
-  }
-
-  void plant(int x, int y) {
-    stamp(
-      [
-        ' g  g  ',
-        ' fgfg g',
-        'g fg fg',
-        ' gfffg ',
-        '  fff  ',
-        ' ttttt ',
-        ' ooooo ',
-        '  rrr  ',
-        '  sss  ',
-      ],
-      x - 7,
-      y - 18,
-      2,
-    );
-  }
-
-  void star(int x, int y, int col) {
-    r(x, y - 2, 1, 5, col);
-    r(x - 2, y, 5, 1, col);
-  }
+Rect artBounds(Keepsake item) {
+  if (item.scan == null) return RoomLayout.bounds(item.item);
+  final foot = RoomLayout.feet[item.slot];
+  final side = const [19.0, 22.0, 21.0, 22.0][item.slot];
+  return Rect.fromLTWH(
+    foot.dx - side / 2,
+    foot.dy - side + (item.slot == 3 ? 11 : 1),
+    side,
+    side,
+  );
 }
 
 class Toy extends StatelessWidget {
@@ -192,11 +41,15 @@ class _ToyPainter extends CustomPainter {
   final int id;
   @override
   void paint(Canvas canvas, Size size) {
-    // Collection cells can be wide. Centre the sprite on its own footprint.
-    final unit = size.shortestSide / 24;
-    canvas.translate(size.width / 2, size.height / 2);
-    canvas.scale(unit);
-    Brush(canvas).item(id, 0, sprites[id].length);
+    final side = size.shortestSide * .84;
+    Art(canvas).item(
+      id,
+      Rect.fromCenter(
+        center: size.center(Offset.zero),
+        width: side,
+        height: side,
+      ),
+    );
   }
 
   @override
@@ -208,230 +61,169 @@ class RoomPainter extends CustomPainter {
   final int hour;
   final List<int?> objects;
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(
-      size.width / RoomLayout.size.width,
-      size.height / RoomLayout.size.height,
+  void paint(Canvas c, Size size) {
+    c.scale(size.width / 180, size.height / 144);
+    final a = Art(c);
+    final light = Daylight.at(hour), night = light == Daylight.night;
+    final frame = light.ink;
+    const ivory = 0xfff7f9fb;
+    final glass = light.neon;
+    final steel = titanium.toARGB32();
+    final rim = silver.toARGB32();
+    // A curved cabin with a panoramic window, an illuminated deck and built-in furniture.
+    final hull = Path()
+      ..moveTo(2, 86)
+      ..lineTo(2, 46)
+      ..cubicTo(2, -4, 178, -4, 178, 46)
+      ..lineTo(178, 86)
+      ..cubicTo(178, 151, 2, 151, 2, 86)
+      ..close();
+    a.path(hull, frame, 3.4);
+    a.wash(hull, night ? 0xff656471 : ivory, night ? 0xff37363e : steel);
+    final window = Path()
+      ..moveTo(9, 69)
+      ..lineTo(9, 48)
+      ..cubicTo(9, 3, 102, 8, 102, 24)
+      ..lineTo(102, 64)
+      ..quadraticBezierTo(40, 61, 9, 69)
+      ..close();
+    a.path(window, frame, 3.6);
+    a.wash(window, light.zenith, light.horizon);
+    c.save();
+    c.clipPath(window);
+    a.glow(40, 37, 26, 0xbffff7c7);
+    a.oval(40, 37, 8, 8, ivory);
+    if (night) a.oval(43, 34, 7, 7, 0xff725886);
+    a.path(
+      Path()
+        ..moveTo(6, 54)
+        ..cubicTo(45, 26, 69, 69, 106, 33)
+        ..lineTo(106, 70)
+        ..lineTo(6, 70),
+      light.secondary & 0x00ffffff | 0x77000000,
     );
-    final b = Brush(canvas), r = b.r;
-    final night = hour >= 19 || hour < 5, dusk = hour >= 16 && hour < 19;
-    final edge = night ? 0xff493957 : 0xff925946;
-    final panel = night ? 0xff675978 : 0xfff3be80;
-    final deep = night ? 0xff504567 : 0xffd99c67;
-    // Two sloping walls and a planked floor.
-    for (int x = 0; x < 180; x++) {
-      final d = (x - 90).abs();
-      final y = 3 + d ~/ 3;
-      final floor = y + 66;
-      r(x, y, 1, 134 - d * 2 ~/ 3, edge);
-      r(x, y + 2, 1, 62, x < 90 ? panel : deep);
-      r(x, y + 3, 1, 2, wood);
-      r(x, y + 60, 1, 4, bark);
-      r(x, y + 60, 1, 1, light);
-      if (x % 9 == 0) {
-        r(x, y + 6, 1, 54, 0x1977414b);
-      }
-      for (int j = 0; j < 60 - 2 * d ~/ 3; j++) {
-        final z = floor + j;
-        final seam = (z + x ~/ 3) % 7;
-        final tone = ((x - z * 3 + 600) ~/ 37 + (z + x ~/ 3) ~/ 7) % 3;
-        r(
-          x,
-          z,
-          1,
-          1,
-          seam == 0 || ((x - z * 3 + 600) % 53 < 2)
-              ? 0xffb57354
-              : [0xffedb479, 0xffe8a56c, 0xffeeb17e][tone],
-        );
-      }
-    }
-    for (final x in [0, 88, 176]) {
-      final y = 3 + (x - 90).abs() ~/ 3;
-      r(x, y, 4, 66, bark);
-      r(x + 1, y, 1, 63, wood);
-    }
-    // Window with hills, sky and sill.
-    r(28, 26, 46, 40, bark);
-    r(30, 28, 42, 35, snow);
-    r(
-      32,
-      30,
-      38,
-      31,
-      night
-          ? 0xff404474
-          : dusk
-          ? 0xfff99574
-          : 0xff91cdd3,
+    a.path(
+      Path()
+        ..moveTo(6, 49)
+        ..cubicTo(37, 60, 65, 39, 106, 57)
+        ..lineTo(106, 70)
+        ..lineTo(6, 70),
+      light.primary,
     );
-    r(55, 33, 7, 7, night ? snow : 0xffffdf81);
-    if (night) {
-      r(58, 32, 5, 6, 0xff404474);
-      b.star(38, 34, snow);
-      b.star(65, 41, snow);
-    } else {
-      r(35, 38, 11, 2, snow);
-      r(38, 36, 5, 2, snow);
-      r(58, 44, 10, 2, snow);
+    for (final x in [19.0, 24.0, 80.0, 88.0, 94.0]) {
+      final h = x == 88 ? 22.0 : 15.0;
+      a.box(x, 67 - h, 5, h + 4, 2, frame);
+      a.line(x + 2, 70 - h, x + 2, 65, glass, .6);
     }
-    for (int x = 32; x < 70; x++) {
-      final y = 49 + ((x - 38).abs() % 22 - 11).abs() ~/ 2;
-      r(x, y, 1, 62 - y, night ? 0xff384468 : 0xff64948a);
-      r(x, 57 - (x % 5), 1, 5 + x % 5, night ? 0xff303652 : bud);
+    for (final x in [21.0, 74.0]) {
+      a.line(x, 14, x, 69, frame, 2);
     }
-    r(49, 28, 2, 34, snow);
-    r(31, 45, 40, 2, snow);
-    const sill = RoomLayout.sill;
-    r(sill.left, sill.top, sill.width, sill.height, bark);
-    r(26, 63, 51, 2, light);
-    for (int i = 0; i < 30; i++) {
-      final k = (i - 15).abs() ~/ 3;
-      r(26, 29 + i, 3 + k, 1, leaf);
-      r(72 - k, 29 + i, 3 + k, 1, leaf);
-    }
-    r(26, 43, 6, 2, gold);
-    r(70, 43, 5, 2, gold);
-    // Hanging vine and pendant lamp.
-    for (int i = 0; i < 31; i++) {
-      r(12 + i, 32 - i ~/ 3, 1, 3, leaf);
-      if (i % 5 == 0) {
-        r(11 + i, 33 - i ~/ 3, 3, 5 + i % 4, bud);
-        r(13 + i, 37 - i ~/ 3, 2, 4, leaf);
-      }
-    }
-    r(108, 13, 1, 11, bark);
-    r(105, 22, 7, 2, bark);
-    r(103, 24, 11, 3, wood);
-    r(102, 27, 13, 2, light);
-    r(106, 29, 5, 3, snow);
-    r(141, 51, 30, 4, bark);
-    r(141, 50, 30, 2, light);
-    for (int i = 0; i < 6; i++) {
-      r(
-        144 + i * 4,
-        40 + i % 3,
-        3,
-        10 - i % 3,
-        [coral, leaf, ink, teal, gold, bark][i],
+    a.line(61, 11, 31, 68, 0x33ffffff, 6);
+    a.line(71, 11, 41, 68, 0x33ffffff, 2);
+    c.restore();
+    a.path(
+      Path()
+        ..moveTo(144, 57)
+        ..lineTo(152, 57)
+        ..lineTo(157, 62)
+        ..lineTo(171, 62),
+      frame,
+      1,
+    );
+    a.line(155, 57, 166, 57, glass, 1.3);
+    a.oval(171, 62, 1.45, 1.45, glass);
+    a.box(25, 63, 53, 4, 2, frame);
+    a.line(28, 64, 74, 64, glass, .9);
+    // Cabinet, reading lamp and wall display.
+    a.box(113, 25, 30, 34, 8, frame);
+    a.box(115, 27, 26, 30, 6, light.secondary);
+    if (objects[3] == null) a.star(128, 42, 5, glass);
+    a.line(108, 11, 108, 24, frame, 1);
+    a.glow(108, 29, 18, 0xcfffce75);
+    a.box(103, 23, 10, 7, 3, frame);
+    a.line(104, 29, 112, 29, ivory, 2);
+    a.box(144, 51, 26, 3, 1.5, frame);
+    for (int i = 0; i < 4; i++) {
+      a.box(
+        146 + i * 5.0,
+        40 + i % 3 * 2.0,
+        4,
+        11 - i % 3 * 2.0,
+        1,
+        [steel, frame, glass, 0xff646d7c][i],
       );
-      r(144 + i * 4, 43 + i % 3, 3, 1, snow);
     }
-    if (objects[3] == null) {
-      r(127, 34, 2, 2, bark);
-      b.star(128, 40, light);
-    } else {
-      // Small picture hook shared by all three wall decorations.
-      final frame = RoomLayout.bounds(objects[3]!);
-      final top = frame.top;
-      r(127, top - 4, 2, 4, bark);
-      r(127, top - 4, 2, 1, light);
-      if (objects[3] != 3) {
-        r(119, top - 2, 18, frame.height + 4, 0xffac7058);
-        r(120, top - 1, 16, frame.height + 2, 0xff844e57);
-      }
-    }
-    // Tea table.
-    r(118, 84, 37, 10, bark);
-    r(119, 93, 4, 7, bark);
-    r(150, 93, 4, 7, bark);
-    const desk = RoomLayout.desk;
-    r(desk.left, desk.top + 1, desk.width, desk.height - 1, wood);
-    r(desk.left, desk.top, desk.width, 3, light);
-    r(133, 89, 6, 1, gold);
-    b.plant(165, 99);
-    // Bed, quilt and pillow.
-    r(12, 74, 36, 18, bark);
-    r(10, 84, 45, 16, wood);
-    r(10, 82, 45, 12, snow);
-    r(12, 80, 14, 9, light);
-    r(13, 79, 12, 8, snow);
-    r(28, 82, 26, 14, teal);
-    r(29, 82, 3, 14, 0xff97cbaf);
-    for (int i = 0; i < 3; i++) {
-      b.star(36 + i * 7, 86 + i % 2 * 5, light);
-    }
-    r(10, 97, 46, 4, bark);
-    r(10, 95, 46, 2, light);
-    r(11, 101, 4, 4, bark);
-    r(50, 101, 4, 4, bark);
-    b.plant(20, 82);
-    for (int j = -16; j <= 16; j++) {
-      final rad = (28 * math.sqrt(1 - j * j / 274)).floor();
-      r(104 - rad, 108 + j, rad * 2, 2, 0xffa9624b);
-      if (rad > 8) {
-        r(106 - rad, 107 + j, rad * 2 - 4, 1, 0xffca6951);
-      }
-      if (rad > 13) {
-        r(109 - rad, 107 + j, rad * 2 - 10, 1, 0xffffbc72);
-      }
-      if (rad > 17) {
-        r(111 - rad, 107 + j, rad * 2 - 14, 1, 0xffe5835e);
-      }
-    }
+    a.oval(90, 101, 86, 32, frame);
+    a.oval(90, 98, 86, 31, night ? 0xff504859 : 0xff68717a);
+    a.wash(
+      Path()..addOval(const Rect.fromLTWH(9, 70, 162, 56)),
+      night ? 0xff666575 : ivory,
+      night ? 0xff3d3c45 : 0xffa3aab4,
+    );
+    a.oval(90, 98, 85, 31, glass, 1.2);
+    a.oval(95, 105, 40, 16, frame);
+    a.wash(
+      Path()..addOval(const Rect.fromLTWH(57, 89, 76, 30)),
+      light.primary,
+      frame,
+    );
+    a.oval(95, 104, 38, 15, glass, .8);
+    a.glow(95, 103, 30, light.beam(77));
+    a.oval(95, 104, 33, 12, light.beam(140), .7);
+    // Bed pod.
+    a.oval(34, 100, 26, 6, 0x35021e2d);
+    a.box(10, 77, 46, 24, 10, frame);
+    a.box(11, 75, 44, 20, 10, ivory);
+    a.box(15, 77, 14, 14, 6, rim);
+    a.box(28, 75, 27, 20, 8, light.primary);
+    a.line(32, 78, 32, 92, glass, 1.4);
+    a.star(43, 84, 5, ivory);
+    a.star(49, 88, 2, ivory);
+    // Desk.
+    a.oval(137, 100, 23, 5, 0x35021e2d);
+    a.box(119, 82, 35, 18, 5, frame);
+    a.box(122, 85, 29, 10, 3, steel);
+    a.line(133, 88, 141, 88, glass, 1.2);
+    a.box(116, 80, 41, 6, 3, frame);
+    a.line(118, 81, 155, 81, rim, 2);
+    a.item(2, const Rect.fromLTWH(155, 63, 20, 27));
     for (final (slot, id) in objects.indexed) {
-      if (id == null) {
-        continue;
-      }
+      if (id == null) continue;
       final rect = RoomLayout.bounds(id);
       if (slot != 3) {
-        final width = rect.width - 2;
-        r(rect.center.dx - width / 2, rect.bottom, width, 1, 0x645c3640);
-        if (slot == 2) {
-          r(rect.left + 3, rect.bottom + 1, rect.width - 6, 1, 0x455c3640);
-        }
+        a.oval(rect.center.dx, rect.bottom, rect.width * .55, 1.5, 0x55122628);
       }
-      if (id == 8) {
-        b.star(48, 55, light);
-        b.star(71, 51, snow);
-      }
-      b.stamp(sprites[id], rect.left, rect.top, RoomLayout.scale);
-    }
-    if (night) {
-      // Keep the evening tint inside the isometric walls and floor.
-      for (int x = 0; x < 180; x++) {
-        final d = (x - 90).abs();
-        r(x, 3 + d ~/ 3, 1, 134 - d * 2 ~/ 3, 0x310e1941);
-      }
-      for (int i = 0; i < 36; i++) {
-        final half = 6 + i ~/ 4;
-        r(108 - half, 29 + i, 2 * half, 1, ((54 - i) << 24) | 0xffdc87);
-      }
-      if (objects.first == 8) {
-        b.star(60, 55, snow);
-      }
+      if (id == 8) a.glow(rect.center.dx, rect.center.dy, 16, 0xaaffc750);
+      a.item(id, rect);
     }
   }
 
   @override
   bool shouldRepaint(RoomPainter old) =>
-      old.hour != hour || old.objects.join(',') != objects.join(',');
+      hour != old.hour || !listEquals(objects, old.objects);
 }
 
 class FriendPainter extends CustomPainter {
-  FriendPainter(this.frame, this.happy, this.sleep, this.progress);
-  final int frame;
+  FriendPainter(this.phase, this.happy, this.sleep, this.progress);
+  final double phase, progress;
   final bool happy, sleep;
-  final double progress;
   @override
   void paint(Canvas c, Size s) {
-    c.scale(s.width / RoomLayout.size.width, s.height / RoomLayout.size.height);
+    c.scale(s.width / 180, s.height / 144);
     final p = RoomLayout.pet(progress);
     c.translate(p.dx, p.dy);
     c.scale(RoomLayout.petScale);
-    Brush(c).cat(
-      0,
-      0,
-      frame,
+    Art(c).cat(
+      phase: phase,
       happy: happy,
       sleep: sleep && !happy,
-      walk: progress > 0 && progress < 1,
+      walking: progress > 0 && progress < 1,
     );
   }
 
   @override
   bool shouldRepaint(FriendPainter old) =>
-      frame != old.frame ||
+      phase != old.phase ||
       happy != old.happy ||
       sleep != old.sleep ||
       progress != old.progress;
@@ -443,111 +235,77 @@ class Landscape extends CustomPainter {
   @override
   void paint(Canvas c, Size s) {
     c.scale(s.width / 180, s.height / 90);
-    final b = Brush(c), r = b.r;
-    final town = zone == 2, sea = zone == 1;
-    r(0, 0, 180, 90, town ? 0xff4b507b : 0xff96d3da);
-    r(0, 16, 180, 24, town ? 0xff97658a : 0xffbde4d7);
-    r(0, 34, 180, 20, town ? 0xffef9273 : 0xffffdfa3);
-    r(129, 10, 17, 17, snow);
-    r(132, 8, 11, 21, snow);
-    if (town) {
-      r(134, 7, 13, 16, 0xff4b507b);
-    }
-    for (int i = 0; i < 8; i++) {
-      int x = 13 + i * 21, y = 4 + i * 7 % 25;
-      if (town) {
-        b.star(x, y, snow);
-      } else {
-        r(x, y, 14, 2, 0xccfff3d2);
-        r(x + 4, y - 2, 6, 2, 0xccfff3d2);
+    c.clipRect(const Rect.fromLTWH(0, 0, 180, 90));
+    final a = Art(c);
+    final light = [Daylight.morning, Daylight.noon, Daylight.sunset][zone];
+    a.wash(
+      Path()..addRect(const Rect.fromLTWH(0, 0, 180, 90)),
+      light.zenith,
+      light.horizon,
+    );
+    a.glow(121, 28, 35, 0xbbfff2bc);
+    a.oval(121, 28, 13, 13, 0xfffffad5);
+    a.path(
+      Path()
+        ..moveTo(0, 44)
+        ..quadraticBezierTo(33, 15, 80, 43)
+        ..quadraticBezierTo(126, 8, 180, 39)
+        ..lineTo(180, 90)
+        ..lineTo(0, 90),
+      0x66438079,
+    );
+    if (zone == 2) {
+      for (final (x, h) in [
+        (0.0, 34.0),
+        (14.0, 54.0),
+        (29.0, 29.0),
+        (48.0, 47.0),
+        (65.0, 33.0),
+        (105.0, 26.0),
+        (133.0, 44.0),
+        (151.0, 55.0),
+        (166.0, 30.0),
+      ]) {
+        a.box(x, 66 - h, 17, h, 5, light.ink);
+        a.line(x + 5, 72 - h, x + 5, 62, 0xffffb354, 1.4);
+        a.line(x + 9, 72 - h, x + 9, 63, 0xffdf9289, .7);
+      }
+    } else if (zone == 1) {
+      a.box(-2, 39, 184, 55, 0, 0xff2bacae);
+      a.item(5, const Rect.fromLTWH(30, 18, 32, 29));
+      for (final x in [7.0, 32.0, 78.0, 124.0, 153.0]) {
+        a.line(x, 49, x + 14, 49, 0xff9bfafa, 1);
+        a.line(x + 7, 53, x + 25, 53, 0xffa7ffef, .7);
+      }
+    } else {
+      for (final (x, y) in [
+        (3.0, 33.0),
+        (23.0, 22.0),
+        (48.0, 36.0),
+        (148.0, 33.0),
+        (172.0, 21.0),
+      ]) {
+        a.line(x, y, x, 70, light.ink, 3);
+        a.oval(x, y, 16, 19, 0xff127960);
+        a.oval(x - 4, y - 4, 12, 14, 0xff42b675);
       }
     }
-    for (int i = 0; i < 180; i++) {
-      final y = 25 + (math.sin(i / 17) * 8).round() + i % 2;
-      r(i, y + 10, 1, 28, town ? 0xff705276 : 0xff78a496);
-      r(
-        i,
-        53 - y ~/ 4,
-        1,
-        48,
-        town
-            ? 0xff403b61
-            : sea
-            ? 0xff439ea4
-            : leaf,
-      );
+    a.path(
+      Path()
+        ..moveTo(0, 53)
+        ..quadraticBezierTo(92, 69, 180, 52)
+        ..lineTo(180, 90)
+        ..lineTo(0, 90),
+      [0xff8cce76, 0xffffd69e, 0xff85455d][zone],
+    );
+    a.oval(90, 77, 35, 7, 0x77052d38);
+    a.oval(90, 77, 35, 7, 0xffbeffdc, 1);
+    for (final x in [12.0, 36.0, 134.0, 157.0]) {
+      a.item([0, 4, 8][zone], Rect.fromLTWH(x, 57, 16, 19));
     }
-    if (town) {
-      for (int i = 0; i < 11; i++) {
-        final x = i * 17, y = 15 + i * 17 % 27;
-        r(x, y, 15, 52, ink);
-        r(x + 4, y - 4, 7, 4, ink);
-        for (int j = 0; j < 6; j++) {
-          r(
-            x + 3 + (j % 2) * 6,
-            y + 4 + j ~/ 2 * 7,
-            3,
-            4,
-            (j + i) % 3 == 0 ? gold : wood,
-          );
-        }
-      }
-    }
-    for (int i = 0; i < 180; i++) {
-      final y = 58 + (math.cos(i / 21) * 6).round();
-      r(
-        i,
-        y,
-        1,
-        90 - y,
-        town
-            ? 0xffa15c5e
-            : sea
-            ? light
-            : bud,
-      );
-      final path = 4 + (90 - i).abs() ~/ 10;
-      r(
-        i,
-        64 + (math.sin(i / 24) * 7).round(),
-        1,
-        path,
-        sea
-            ? snow
-            : town
-            ? 0xffec9366
-            : 0xffefd085,
-      );
-    }
-    for (int i = 0; i < 40; i++) {
-      final x = i * 29 % 180, y = 58 + (i * 13) % 32;
-      if (sea) {
-        r(x, y - 14, 6, 1, 0xaaffffff);
-      } else if (town) {
-        r(x, y, 3, 1, gold);
-      } else {
-        r(x, y, 2, 3, leaf);
-        r(x, y, 2, 1, i.isEven ? snow : gold);
-      }
-    }
-    for (final x in [17, 40, 151, 168]) {
-      if (sea) {
-        b.item(7, x, 85, 1);
-      } else if (town) {
-        r(x, 40, 2, 32, ink);
-        b.item(8, x, 48);
-      } else {
-        r(x - 2, 40, 5, 29, bark);
-        for (int i = 0; i < 3; i++) {
-          for (int j = 0; j < 14; j++) {
-            r(x - j, 20 + i * 11 + j, 2 * j + 1, 2, i == 2 ? leaf : 0xff558958);
-          }
-        }
-      }
-    }
-    c.translate(90, 79);
-    c.scale(1.6);
-    b.cat(0, 0, 0);
+    c.translate(87, 76);
+    c.scale(2.4);
+    a.cat();
   }
 
   @override

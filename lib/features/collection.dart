@@ -7,6 +7,49 @@ import '../core/pixels.dart';
 import '../core/ui.dart';
 import '../core/scenery.dart';
 import 'home/home.dart';
+import 'exploration/route_map.dart';
+import 'scan/scan_art.dart';
+import '../core/palette.dart';
+
+Future<void> inspectFind(
+  BuildContext context,
+  Game g,
+  Keepsake f,
+  ValueChanged<int> go,
+) async {
+  if (f.trip case final trip?) {
+    return read(context, g, trip, go);
+  }
+  final route = g.history.where((t) => t.id == f.routeId).firstOrNull;
+  final data = f.scan!;
+  await sheet(context, [
+    heading(f.label, sub: '${f.origin} · ${f.date}'),
+    ScanStage(keepsakeArt(f, size: 152)),
+    gap,
+    Text(data['story'], style: const TextStyle(fontSize: 18, height: 1.45)),
+    small,
+    Text('— ${data["friend"]}', style: title(19)),
+    gap,
+    if (route?.route != null) ...[
+      RouteMap(route!.route!, g.onRoute(route.id), (o) {
+        Navigator.pop(context);
+        inspectFind(context, g, o, go);
+      }),
+      small,
+      TextButton(
+        onPressed: () {
+          Navigator.pop(context);
+          read(context, g, route, go);
+        },
+        child: Text('Perjalanan · ${route.date}'),
+      ),
+    ],
+    ActionBtn('Lihat di kamar', () {
+      Navigator.pop(context);
+      preview(context, g, f, go);
+    }),
+  ]);
+}
 
 Future<void> preview(
   BuildContext context,
@@ -18,7 +61,7 @@ Future<void> preview(
   final installed = g.placed(f);
   var comparing = false;
   await sheet(context, [
-    heading(items[f.item], sub: '${areas[f.trip.zone]} · ${f.trip.date}'),
+    heading(f.label, sub: '${f.origin} · ${f.date}'),
     StatefulBuilder(
       builder: (ctx, set) => Column(
         children: [
@@ -46,8 +89,7 @@ Future<void> preview(
       ),
     ),
     gap,
-    if (!installed && old != null)
-      Text('${items[old.item]} akan kembali ke Tas.'),
+    if (!installed && old != null) Text('${old.label} akan kembali ke Tas.'),
     small,
     ActionBtn(
       installed ? 'Simpan di Tas' : 'Taruh di ${slots[f.slot].toLowerCase()}',
@@ -63,7 +105,7 @@ Future<void> preview(
         child: TextButton(
           onPressed: () {
             Navigator.pop(context);
-            read(context, g, f.trip, go);
+            inspectFind(context, g, f, go);
           },
           child: const Text('Baca kenangan'),
         ),
@@ -79,8 +121,44 @@ Future<void> read(
 ) async {
   final tutorial = g.guide == 5;
   final shown = sheet(context, [
-    heading(areas[t.zone], sub: t.date),
-    scene(t.zone),
+    heading(t.gps ? 'Jalan bersama' : areas[t.zone], sub: t.date),
+    if (t.gps) ...[
+      if (t.route != null) ...[
+        RouteMap(t.route!, g.onRoute(t.id), (o) {
+          Navigator.pop(context);
+          inspectFind(context, g, o, go);
+        }),
+        small,
+      ],
+      WalkStats(t, t.duration),
+      for (final f in g.onRoute(t.id))
+        ListTile(
+          leading: keepsakeArt(f),
+          title: Text(f.label),
+          onTap: () {
+            Navigator.pop(context);
+            inspectFind(context, g, f, go);
+          },
+        ),
+      if (t.route != null)
+        TextButton(
+          onPressed: () async {
+            if (await confirm(
+              context,
+              'Hapus rute?',
+              'Semua titik jalur dan penanda akan hilang. Statistik, benda dan cerita tetap ada.',
+              'Hapus rute',
+            )) {
+              if (await g.eraseRoute(t.id) && context.mounted) {
+                Navigator.pop(context);
+                await clearMapCache();
+              }
+            }
+          },
+          child: const Text('Hapus rute', style: TextStyle(color: red)),
+        ),
+    ] else
+      scene(t.zone),
     gap,
     Text(t.story, style: const TextStyle(fontSize: 18, height: 1.48)),
     gap,
@@ -159,11 +237,11 @@ class _BagState extends State<Bag> {
         ActionBtn('Ke Jelajah', () => widget.go(1)),
       ],
 
-      for (final z in [0, 1, 2])
-        if (all.any((o) => o.trip.zone == z)) ...[
-          section(areas[z]),
+      for (final z in [-1, 0, 1, 2])
+        if (all.any((o) => (o.trip?.zone ?? -1) == z)) ...[
+          section(z < 0 ? 'Hasil scan' : areas[z]),
           small,
-          for (final f in all.where((o) => o.trip.zone == z)) ...[
+          for (final f in all.where((o) => (o.trip?.zone ?? -1) == z)) ...[
             InkWell(
               onTap: () => preview(context, g, f, widget.go),
               child: Padding(
@@ -175,17 +253,17 @@ class _BagState extends State<Bag> {
                       height: 66,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: [mist, sky, const Color(0xffdedfee)][z],
+                        color: z < 0 ? mist : regionTints[z],
                         borderRadius: corners,
                       ),
-                      child: Toy(f.item, size: 58),
+                      child: keepsakeArt(f, size: 58),
                     ),
                     const SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(items[f.item], style: title(19)),
+                          Text(f.label, style: title(19)),
                           Text(
                             g.placed(f)
                                 ? 'Di ${slots[f.slot].toLowerCase()}'
@@ -196,7 +274,7 @@ class _BagState extends State<Bag> {
                             ),
                           ),
                           Text(
-                            f.trip.date,
+                            f.date,
                             style: Theme.of(context).textTheme.bodySmall,
                           ),
                         ],
@@ -225,8 +303,25 @@ class Journal extends StatelessWidget {
   final ValueChanged<int> go;
   @override
   Widget build(BuildContext context) => listPage([
-    heading('Jurnal', sub: '${g.bond} cerita bersama ${g.name}'),
-    if (g.history.isEmpty) ...[
+    heading(
+      'Jurnal',
+      sub: '${g.scans.length + g.history.length} cerita bersama ${g.name}',
+    ),
+    if (g.scans.isNotEmpty) ...[
+      section('Kenangan benda'),
+      small,
+      for (final f in g.scans)
+        ListTile(
+          leading: keepsakeArt(f),
+          title: Text(f.label),
+          subtitle: Text(f.date),
+          onTap: () => inspectFind(context, g, f, go),
+        ),
+      gap,
+      section('Perjalanan'),
+      gap,
+    ],
+    if (g.history.isEmpty && g.scans.isEmpty) ...[
       CardBox(
         Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -253,9 +348,12 @@ class Journal extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            scene(t.zone),
+            if (t.gps) WalkStats(t, t.duration) else scene(t.zone),
             gap,
-            Text(areas[t.zone], style: title(24)),
+            Text(
+              t.gps ? 'Jalan bersama' : areas[t.zone],
+              style: title(24).copyWith(color: regionColors[t.zone]),
+            ),
             small,
             Text(
               t.story.split('\n').last,
@@ -265,6 +363,7 @@ class Journal extends StatelessWidget {
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
+                for (final f in g.onRoute(t.id)) keepsakeArt(f, size: 40),
                 for (final id in t.finds) Toy(id, size: 40),
                 TextButton(
                   onPressed: () => read(context, g, t, go),
@@ -287,7 +386,10 @@ class World extends StatelessWidget {
   final ValueChanged<int> go;
   @override
   Widget build(BuildContext context) {
-    final found = g.collection.map((f) => f.item).toSet();
+    final found = g.collection
+        .where((f) => f.scan == null)
+        .map((f) => f.item)
+        .toSet();
     return listPage([
       heading(
         'Dunia',
@@ -343,7 +445,7 @@ class World extends StatelessWidget {
                   child: Container(
                     height: 56,
                     decoration: BoxDecoration(
-                      color: found.contains(i) ? [mist, sky, sun][z] : milk,
+                      color: found.contains(i) ? regionTints[z] : milk,
                       border: Border.all(color: line),
                       borderRadius: corners,
                     ),

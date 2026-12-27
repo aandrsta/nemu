@@ -6,6 +6,16 @@ class Memory implements Store {
   Data data = {};
   final trips = <Trip>[];
   bool fail = false;
+  final photos = <Keepsake>[];
+  @override
+  Future<List<Keepsake>> scans() async => [...photos];
+  @override
+  Future<void> saveScan(Keepsake item) async {
+    photos.insert(0, item);
+  }
+
+  @override
+  Future<void> removeRoute(String id) async {}
   @override
   Future<(Data, List<Trip>)> load() async => (data, [...trips]);
   @override

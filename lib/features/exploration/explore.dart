@@ -5,8 +5,11 @@ import '../../core/catalog.dart';
 import '../../core/game.dart';
 import '../../core/pixels.dart';
 import '../../core/ui.dart';
+import '../../core/palette.dart';
 import '../../core/scenery.dart';
 import '../collection.dart';
+import '../scan/scan.dart';
+import 'route_map.dart';
 
 class Explore extends StatefulWidget {
   const Explore(this.g, this.go, {super.key});
@@ -20,14 +23,155 @@ class _ExploreState extends State<Explore> {
   Game get g => widget.g;
   late int area = g.active?.zone ?? g.result?.zone ?? 0;
   Future<void> startWalk() async {
-    if (await confirm(
-      context,
-      'Jalan bersama',
-      'Izinkan aktivitas fisik untuk menghitung langkah. Notifikasi opsional menyediakan tombol berhenti. Nemu tidak memakai lokasi. Saat layar terkunci, hasil bisa berbeda antarperangkat. Pilih Jeda atau Pulang untuk berhenti.',
-      'Mulai jalan',
-    )) {
+    final gps = await showModalBottomSheet<bool>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: paper,
+      builder: (ctx) => SafeArea(
+        child: SingleChildScrollView(
+          padding: pad,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              heading('Jalan bersama', sub: 'Pilih cara menemani langkahmu'),
+              ListTile(
+                leading: const Icon(Icons.route),
+                title: const Text('Rekam rute GPS'),
+                subtitle: const Text('Peta, jarak, waktu aktif dan pace'),
+                onTap: () => Navigator.pop(ctx, true),
+              ),
+              const Divider(),
+              ListTile(
+                leading: const Icon(Icons.directions_walk),
+                title: const Text('Langkah saja'),
+                subtitle: const Text('Pakai sensor langkah tanpa lokasi'),
+                onTap: () => Navigator.pop(ctx, false),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (gps == null || !mounted) return;
+    if (gps) {
+      if (!await confirm(
+        context,
+        'Rekam rute GPS',
+        'Izinkan lokasi presisi untuk menyimpan jalur dan titik foto di HP ini, termasuk saat layar terkunci. Aktivitas fisik untuk langkah, notifikasi untuk kontrol. OpenStreetMap menerima IP dan area peta yang dibuka. Hapus rute kapan saja di Jurnal.',
+        'Mulai rekam',
+      )) {
+        return;
+      }
+      await g.start(area, gps: true);
+      if (!mounted || g.active != null) return;
+      if (!await confirm(
+        context,
+        'GPS belum siap',
+        'Lokasi presisi dan GPS aktif diperlukan. Kamu bisa berjalan tanpa peta atau jelajah dari rumah.',
+        'Langkah saja',
+      )) {
+        return;
+      }
+    }
+    if (mounted &&
+        await confirm(
+          context,
+          'Langkah saja',
+          'Izinkan aktivitas fisik untuk menghitung langkah. Notifikasi menyediakan tombol jeda. Mode ini tidak merekam lokasi.',
+          'Mulai jalan',
+        )) {
       await g.start(area, walk: true);
     }
+  }
+
+  Widget scanButton() => ActionBtn(
+    'Scan Benda',
+    () => openScanner(context, g),
+    alt: true,
+    icon: Icons.center_focus_strong_rounded,
+  );
+
+  Widget gpsPage(Trip t) {
+    final review = t.review;
+    final status = review
+        ? 'Rekaman selesai'
+        : t.paused
+        ? 'Dijeda'
+        : g.track.fresh(g.now)
+        ? 'GPS aktif'
+        : 'Menunggu sinyal GPS';
+    Future<void> discard() async {
+      if (await confirm(
+        context,
+        'Buang rekaman?',
+        'Rute dan hadiah langkah sementara akan hilang. Benda yang sudah dibawa pulang tetap di Tas.',
+        'Buang rekaman',
+      )) {
+        if (await g.cancel()) await clearMapCache();
+      }
+    }
+
+    return listPage([
+      heading(review ? 'Perjalanan kita' : 'Jalan bersama', sub: status),
+      RouteMap(
+        g.track.points,
+        g.onRoute(t.id),
+        (o) => inspectFind(context, g, o, widget.go),
+        live: !review,
+        key: ValueKey(review),
+      ),
+      small,
+      WalkStats(t, t.elapsed(g.now)),
+      gap,
+      if (review) ...[
+        ActionBtn('Simpan ke Jurnal', () async {
+          if (await g.finish(t.id)) widget.go(3);
+        }),
+        TextButton(
+          onPressed: discard,
+          child: const Text('Buang rekaman', style: TextStyle(color: red)),
+        ),
+      ] else ...[
+        Row(
+          children: [
+            Expanded(
+              child: ActionBtn(
+                t.paused ? 'Lanjutkan' : 'Jeda',
+                t.paused ? g.resume : g.pause,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(child: ActionBtn('Selesai', g.review, alt: true)),
+          ],
+        ),
+        small,
+        scanButton(),
+        small,
+        const Text(
+          'Peta butuh internet. GPS tetap merekam saat luring. Garis terputus saat jeda atau sinyal hilang.',
+          style: TextStyle(color: muted, fontSize: 13),
+        ),
+      ],
+      if (t.finds.isNotEmpty) ...[
+        gap,
+        section('Hadiah langkah'),
+        Wrap(children: [for (final id in t.finds) Toy(id)]),
+      ],
+      for (final f in g.onRoute(t.id))
+        ListTile(
+          leading: keepsakeArt(f),
+          title: Text(f.label),
+          onTap: () => inspectFind(context, g, f, widget.go),
+        ),
+      if (!review)
+        TextButton(
+          onPressed: discard,
+          child: const Text(
+            'Batalkan perjalanan',
+            style: TextStyle(color: red),
+          ),
+        ),
+    ], id: 'gps-${t.id}-$review');
   }
 
   @override
@@ -36,7 +180,7 @@ class _ExploreState extends State<Explore> {
       return summary(result);
     }
     if (g.active case final active?) {
-      return journey(active);
+      return active.gps ? gpsPage(active) : journey(active);
     }
     final locked = g.bond < thresholds[area];
     final count = g.opened(area).length;
@@ -45,7 +189,7 @@ class _ExploreState extends State<Explore> {
       padding: EdgeInsets.zero,
       children: [
         AspectRatio(
-          aspectRatio: 390 / 450,
+          aspectRatio: 390 / 443,
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -56,7 +200,7 @@ class _ExploreState extends State<Explore> {
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(12, 6, 12, 6),
                   decoration: BoxDecoration(
-                    color: const Color(0xd025384b),
+                    color: Theme.of(context).colorScheme.tertiary,
                     borderRadius: corners,
                     border: Border.all(color: const Color(0x88ffffff)),
                   ),
@@ -95,8 +239,11 @@ class _ExploreState extends State<Explore> {
               style: bold,
             ),
           ),
-          small,
-          Text(areas[area], style: title(28)),
+          const SizedBox(height: 4),
+          Text(
+            areas[area],
+            style: title(27).copyWith(color: regionColors[area]),
+          ),
           small,
           if (locked) ...[
             meter(g.bond, thresholds[area]),
@@ -105,26 +252,42 @@ class _ExploreState extends State<Explore> {
               'Bawa pulang temuan dari ${thresholds[area] - g.bond} perjalanan lagi untuk membuka wilayah ini.',
             ),
             gap,
-            ActionBtn(
-              'Ke Kebun Embun',
-              () => setState(() => area = 0),
-            ),
+            ActionBtn('Ke Kebun Embun', () => setState(() => area = 0)),
           ] else ...[
             meter(count, 6),
             gap,
             ActionBtn(
               'Jelajah dari rumah',
               () => g.start(area),
+              icon: Icons.cottage_outlined,
             ),
-            const SizedBox(height: 10),
-            ActionBtn(
-              'Jalan bersama',
-              startWalk,
-              alt: true,
+            small,
+            Builder(
+              builder: (ctx) {
+                final walk = ActionBtn(
+                  'Jalan bersama',
+                  startWalk,
+                  alt: true,
+                  icon: Icons.directions_walk,
+                );
+                if (g.guide >= 0) return walk;
+                if (MediaQuery.sizeOf(ctx).width < 350 ||
+                    MediaQuery.textScalerOf(ctx).scale(16) > 17) {
+                  return Column(children: [walk, small, scanButton()]);
+                }
+                return Row(
+                  children: [
+                    Expanded(flex: 11, child: walk),
+                    const SizedBox(width: 8),
+                    Expanded(flex: 10, child: scanButton()),
+                  ],
+                );
+              },
             ),
             small,
             const Text(
-              'Buka petak di rumah atau dapatkan satu benda tiap $stepsPerFind langkah.',
+              'Satu temuan tiap $stepsPerFind langkah saat berjalan.',
+              textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: muted),
             ),
           ],
@@ -140,7 +303,9 @@ class _ExploreState extends State<Explore> {
         children: [
           Positioned.fill(
             child: RepaintBoundary(
-              child: CustomPaint(painter: DistrictMap(selected: area)),
+              child: CustomPaint(
+                painter: DistrictMap(selected: area, hour: g.clock().hour),
+              ),
             ),
           ),
           for (final (i, point) in DistrictMap.sites.indexed)
@@ -217,6 +382,8 @@ class _ExploreState extends State<Explore> {
 
   Widget site(int i, double scale, ValueChanged<int> select) {
     final chosen = area == i;
+    final glow = Theme.of(context).colorScheme.onTertiary;
+    final locked = g.bond < thresholds[i];
     final glyph = const [
       Icons.local_florist_outlined,
       Icons.waves,
@@ -240,11 +407,11 @@ class _ExploreState extends State<Explore> {
               padding: const EdgeInsets.all(3),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: chosen ? mint : milk,
+                color: chosen ? glow : silver,
                 boxShadow: [
                   BoxShadow(
                     color: chosen
-                        ? const Color(0xaa00d9b4)
+                        ? glow.withValues(alpha: .76)
                         : const Color(0x60365367),
                     blurRadius: chosen ? 13 : 6,
                     offset: const Offset(0, 3),
@@ -254,7 +421,7 @@ class _ExploreState extends State<Explore> {
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: chosen ? accent : char,
+                  color: chosen ? regionColors[i] : graphite,
                 ),
                 child: Icon(glyph, color: milk, size: 26 * scale),
               ),
@@ -262,9 +429,9 @@ class _ExploreState extends State<Explore> {
             SizedBox(height: 21 * scale),
             Container(
               decoration: BoxDecoration(
-                color: chosen ? char : const Color(0xf5ffffff),
+                color: chosen ? regionColors[i] : const Color(0xfaf6f7f9),
                 borderRadius: corners,
-                border: Border.all(color: chosen ? mint : milk, width: 1.4),
+                border: Border.all(color: chosen ? glow : milk, width: 1.4),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x44304259),
@@ -276,9 +443,22 @@ class _ExploreState extends State<Explore> {
               padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                child: Text(
-                  areas[i],
-                  style: title(14).copyWith(color: chosen ? milk : char),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (locked) ...[
+                      Icon(
+                        Icons.lock_outline_rounded,
+                        size: 14,
+                        color: chosen ? milk : char,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Text(
+                      areas[i],
+                      style: title(14).copyWith(color: chosen ? milk : char),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -295,10 +475,7 @@ class _ExploreState extends State<Explore> {
       heading(
         areas[t.zone],
         sub: t.paused ? 'Dijeda' : t.mode,
-        end: label(
-          '$count / $maxFinds',
-          color: mist,
-        ),
+        end: label('$count / $maxFinds', color: mist),
       ),
       if (t.paused || t.walking) ...[scene(t.zone), gap],
       if (t.paused) ...[
@@ -329,27 +506,34 @@ class _ExploreState extends State<Explore> {
           ),
         ),
       ] else ...[
-        AspectRatio(
-          aspectRatio: 390 / 450,
-          child: LayoutBuilder(
-            builder: (ctx, box) => Stack(
-              children: [
-                Positioned.fill(
-                  child: RepaintBoundary(
-                    child: CustomPaint(
-                      painter: DistrictMap(selected: t.zone, field: true),
+        ClipRRect(
+          borderRadius: corners,
+          child: AspectRatio(
+            aspectRatio: 390 / 450,
+            child: LayoutBuilder(
+              builder: (ctx, box) => Stack(
+                children: [
+                  Positioned.fill(
+                    child: RepaintBoundary(
+                      child: CustomPaint(
+                        painter: DistrictMap(
+                          selected: t.zone,
+                          field: true,
+                          hour: g.clock().hour,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-                for (final (i, point) in DistrictMap.points.indexed)
-                  Positioned(
-                    left: (point.dx - 35) * box.maxWidth / 390,
-                    top: (point.dy - 35) * box.maxHeight / 450,
-                    width: 70 * box.maxWidth / 390,
-                    height: 70 * box.maxHeight / 450,
-                    child: tile(t, i),
-                  ),
-              ],
+                  for (final (i, point) in DistrictMap.points.indexed)
+                    Positioned(
+                      left: (point.dx - 35) * box.maxWidth / 390,
+                      top: (point.dy - 35) * box.maxHeight / 450,
+                      width: 70 * box.maxWidth / 390,
+                      height: 70 * box.maxHeight / 450,
+                      child: tile(t, i),
+                    ),
+                ],
+              ),
             ),
           ),
         ),
@@ -387,11 +571,9 @@ class _ExploreState extends State<Explore> {
             },
           ),
         if (!t.paused && !guided)
-          TextButton(
-            onPressed: g.pause,
-            child: const Text('Jeda'),
-          ),
+          TextButton(onPressed: g.pause, child: const Text('Jeda')),
       ],
+      if (!guided) scanButton(),
       if (!guided || t.paused)
         TextButton(
           onPressed: () async {
@@ -438,7 +620,7 @@ class _ExploreState extends State<Explore> {
             ? sun
             : seen
             ? mist
-            : sky,
+            : regionTints[t.zone],
         shape: CircleBorder(
           side: BorderSide(color: marked ? char : milk, width: 3),
         ),
@@ -503,15 +685,11 @@ class _ExploreState extends State<Explore> {
           }
         }),
         small,
-        ActionBtn(
-          'Baca kenangan',
-          () async {
-            if (await g.dismiss() && mounted) {
-              read(context, g, t, widget.go);
-            }
-          },
-          alt: true,
-        ),
+        ActionBtn('Baca kenangan', () async {
+          if (await g.dismiss() && mounted) {
+            read(context, g, t, widget.go);
+          }
+        }, alt: true),
         TextButton(
           onPressed: () async {
             if (await g.dismiss()) {

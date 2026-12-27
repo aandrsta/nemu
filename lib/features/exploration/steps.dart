@@ -23,6 +23,22 @@ class StepSource {
     );
   }
 
+  Future<String?> startGps(String id, int steps, int elapsed) async {
+    try {
+      return await channel.invokeMethod<String>('start', {
+        'id': id,
+        'steps': steps,
+        'gps': true,
+        'elapsed': elapsed,
+      });
+    } on PlatformException {
+      return 'GPS belum tersedia. Pilih mode langkah.';
+    }
+  }
+
+  Future<Map<String, dynamic>> track(int offset) async => (await channel
+      .invokeMapMethod<String, dynamic>('track', {'offset': offset}))!;
+  Future<void> finishGps() => channel.invokeMethod('finish');
   Future<void> stop() => channel.invokeMethod('stop');
   Future<void> clear() => channel.invokeMethod('clear');
 }

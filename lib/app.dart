@@ -6,20 +6,43 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/game.dart';
 import 'core/ui.dart';
+import 'core/palette.dart';
 import 'features/home/home.dart';
 import 'features/exploration/explore.dart';
 import 'features/collection.dart';
 import 'features/settings.dart';
 
-class Nemu extends StatelessWidget {
+class Nemu extends StatefulWidget {
   const Nemu(this.game, {super.key});
   final Game game;
+  @override
+  State<Nemu> createState() => _NemuState();
+}
+
+class _NemuState extends State<Nemu> {
+  late Daylight light = Daylight.at(widget.game.clock().hour);
+  late final Timer timer;
+  @override
+  void initState() {
+    super.initState();
+    timer = Timer.periodic(const Duration(minutes: 1), (_) {
+      final current = Daylight.at(widget.game.clock().hour);
+      if (light != current) setState(() => light = current);
+    });
+  }
+
+  @override
+  void dispose() {
+    timer.cancel();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Nemu',
     debugShowCheckedModeBanner: false,
-    theme: theme(),
-    home: Shell(game),
+    theme: theme(light),
+    home: Shell(widget.game),
   );
 }
 
@@ -101,6 +124,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final named = g.name.isNotEmpty;
+    final glow = Theme.of(context).colorScheme.onTertiary;
     final tutorial = named && g.guide >= 0;
     final resume = tutorial && returning;
     const tabs = ['Rumah', 'Jelajah', 'Tas', 'Jurnal', 'Dunia'];
@@ -157,7 +181,7 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
         bottomNavigationBar: !named || tutorial || tab == 5
             ? null
             : Material(
-                color: char,
+                color: Theme.of(context).colorScheme.tertiary,
                 child: SafeArea(
                   top: false,
                   child: Row(
@@ -173,22 +197,15 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   SizedBox(
-                                    height: 44,
+                                    height: 56,
                                     child: i == 1
-                                        ? OverflowBox(
-                                            maxHeight: 70,
-                                            maxWidth: 70,
-                                            child: Transform.translate(
-                                              offset: const Offset(0, -11),
-                                              child: _Compass(active: tab == 1),
-                                            ),
+                                        ? Center(
+                                            child: _Compass(active: tab == 1),
                                           )
                                         : Icon(
                                             icons[i],
                                             size: 24,
-                                            color: i == tab
-                                                ? mint
-                                                : const Color(0xffd6e1e7),
+                                            color: i == tab ? glow : silver,
                                           ),
                                   ),
                                   Text(
@@ -199,13 +216,13 @@ class _ShellState extends State<Shell> with WidgetsBindingObserver {
                                         .clamp(maxScaleFactor: 1.3),
                                     style: title(
                                       12,
-                                    ).copyWith(color: i == tab ? mint : milk),
+                                    ).copyWith(color: i == tab ? glow : silver),
                                   ),
                                   const SizedBox(height: 7),
                                   Container(
                                     height: 2,
                                     width: 28,
-                                    color: i == tab ? mint : Colors.transparent,
+                                    color: i == tab ? glow : Colors.transparent,
                                   ),
                                 ],
                               ),
@@ -225,43 +242,34 @@ class _Compass extends StatelessWidget {
   const _Compass({required this.active});
   final bool active;
   @override
-  Widget build(BuildContext context) => Container(
-    height: 64,
-    width: 64,
-    padding: const EdgeInsets.all(4),
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      gradient: const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [milk, Color(0xffa5bcc9)],
-      ),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x660f2539),
-          blurRadius: 8,
-          offset: Offset(0, 2),
-        ),
-      ],
-    ),
-    child: DecoratedBox(
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final glow = scheme.onTertiary;
+    return Container(
+      height: 50,
+      width: 50,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: char,
-        border: Border.all(color: char, width: 3),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: mint, width: 1.5),
-          gradient: RadialGradient(
-            colors: active
-                ? const [tide, accent]
-                : const [Color(0xff496576), char],
-          ),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: active
+              ? [glow, scheme.tertiaryContainer]
+              : const [Color(0xff58616b), graphite, Color(0xff41454e)],
         ),
-        child: const Icon(Icons.explore_outlined, size: 39, color: milk),
+        border: Border.all(color: glow, width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: glow.withValues(alpha: active ? .4 : .16),
+            blurRadius: 14,
+          ),
+        ],
       ),
-    ),
-  );
+      child: Icon(
+        Icons.navigation_rounded,
+        size: 29,
+        color: active ? char : glow,
+      ),
+    );
+  }
 }

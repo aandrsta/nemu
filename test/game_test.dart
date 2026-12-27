@@ -57,7 +57,7 @@ void main() {
     }
     expect(g.collection.length, 21);
     expect(g.collection.map((o) => o.item).toSet().length, items.length);
-    expect(spritesAvailable(), true);
+    expect(artAvailable(), true);
     final both = g.collection.where((o) => o.slot == 0).take(2).toList();
     for (final f in both) {
       await g.place(f);
@@ -111,7 +111,7 @@ void main() {
   });
 }
 
-bool spritesAvailable() =>
-    sprites.length == items.length &&
+bool artAvailable() =>
+    decorationSizes.length == items.length &&
     stories.length == items.length &&
     items.length == slots.length * areas.length;

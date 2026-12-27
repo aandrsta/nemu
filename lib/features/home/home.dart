@@ -8,6 +8,7 @@ import '../../core/catalog.dart';
 import '../../core/game.dart';
 import '../../core/pixels.dart';
 import '../../core/ui.dart';
+import '../../core/palette.dart';
 import '../../core/scenery.dart';
 import '../collection.dart';
 
@@ -55,7 +56,10 @@ class _RoomState extends State<Room> with SingleTickerProviderStateMixin {
           children: [
             RepaintBoundary(
               child: CustomPaint(
-                painter: RoomPainter(hour, objs.map((e) => e?.item).toList()),
+                painter: RoomPainter(
+                  hour,
+                  objs.map((e) => e?.scan == null ? e?.item : null).toList(),
+                ),
               ),
             ),
             LayoutBuilder(
@@ -75,9 +79,15 @@ class _RoomState extends State<Room> with SingleTickerProviderStateMixin {
                     return Stack(
                       fit: StackFit.expand,
                       children: [
+                        for (final obj in objs)
+                          if (obj != null && obj.png != null)
+                            Positioned.fromRect(
+                              rect: RoomLayout.project(artBounds(obj), view),
+                              child: keepsakeArt(obj),
+                            ),
                         CustomPaint(
                           painter: FriendPainter(
-                            (t * 30).floor(),
+                            t,
                             greeted || walk == 1,
                             sleeping,
                             walk,
@@ -113,12 +123,9 @@ class _RoomState extends State<Room> with SingleTickerProviderStateMixin {
                           for (final obj in objs)
                             if (obj != null)
                               Positioned.fromRect(
-                                rect: RoomLayout.target(
-                                  RoomLayout.bounds(obj.item),
-                                  view,
-                                ),
+                                rect: RoomLayout.target(artBounds(obj), view),
                                 child: Semantics(
-                                  label: 'Kenangan ${items[obj.item]}',
+                                  label: 'Kenangan ${obj.label}',
                                   button: true,
                                   child: GestureDetector(
                                     behavior: HitTestBehavior.opaque,
@@ -129,7 +136,7 @@ class _RoomState extends State<Room> with SingleTickerProviderStateMixin {
                         if (widget.preview case final focus?)
                           Positioned.fromRect(
                             rect: RoomLayout.project(
-                              RoomLayout.bounds(focus.item),
+                              artBounds(focus),
                               view,
                             ).inflate(6),
                             child: IgnorePointer(
@@ -186,9 +193,14 @@ class _NamePageState extends State<NamePage> {
           aspectRatio: 390 / 400,
           child: Stack(
             children: [
-              const Positioned.fill(
+              Positioned.fill(
                 child: RepaintBoundary(
-                  child: CustomPaint(painter: Observatory(intro: true)),
+                  child: CustomPaint(
+                    painter: Observatory(
+                      intro: true,
+                      hour: widget.g.clock().hour,
+                    ),
+                  ),
                 ),
               ),
               Positioned(
@@ -284,13 +296,7 @@ class _HomeState extends State<Home> {
   Widget build(BuildContext context) {
     final g = widget.g, go = widget.go;
     final hour = g.clock().hour;
-    final phase = hour < 5 || hour >= 19
-        ? 'Malam'
-        : hour < 11
-        ? 'Pagi'
-        : hour < 16
-        ? 'Siang'
-        : 'Senja';
+    final phase = Daylight.at(hour).label;
     final trip = g.active != null || g.result != null;
     final display = g.room.values.isEmpty ? null : g.find(g.room.values.last);
     final says = hello
@@ -305,17 +311,24 @@ class _HomeState extends State<Home> {
         ? 'Aku penasaran ada apa di balik kabut kebun itu.'
         : display == null
         ? 'Mau cari harta kecil lagi hari ini?'
+        : display.scan != null
+        ? 'Aku suka warna ${display.scan!["color"]} pada ${display.label}.'
         : [
             'Aku sudah memeriksa ${items[display.item].toLowerCase()} kita pagi ini. Kamar jadi terasa seperti kebun.',
             'Kalau aku duduk dekat ${items[display.item].toLowerCase()}, rasanya seperti kembali ke teluk.',
             'Tadi aku menjaga ${items[display.item].toLowerCase()} sambil menunggu lampu kota menyala.',
-          ][display.trip.zone];
+          ][display.trip!.zone];
     final sapa = ActionBtn(
       'Sapa',
       () => setState(() => hello = !hello),
       alt: true,
+      icon: Icons.pets_outlined,
     );
-    final jalan = ActionBtn('Ayo jalan', () => go(1));
+    final jalan = ActionBtn(
+      'Ayo jalan',
+      () => go(1),
+      icon: Icons.navigation_rounded,
+    );
 
     return ListView(
       padding: EdgeInsets.zero,
@@ -338,12 +351,13 @@ class _HomeState extends State<Home> {
                           ),
                           decoration: BoxDecoration(
                             borderRadius: corners,
-                            color: const Color(0xd32b4052),
+                            color: Color(Daylight.at(hour).ink),
                             border: Border.all(color: const Color(0x88ffffff)),
                           ),
                           child: Text(
                             phase,
-                            style: title(15).copyWith(color: milk),
+                            style: title(15)
+                                .copyWith(color: Color(Daylight.at(hour).neon)),
                           ),
                         ),
                       ),
@@ -363,11 +377,11 @@ class _HomeState extends State<Home> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(28, 5, 28, 41),
+                padding: const EdgeInsets.fromLTRB(18, 0, 18, 43),
                 child: Room(
                   g,
                   tap: () => setState(() => hello = !hello),
-                  inspect: (o) => read(context, g, o.trip, go),
+                  inspect: (o) => inspectFind(context, g, o, go),
                 ),
               ),
             ],
@@ -406,9 +420,12 @@ class _HomeState extends State<Home> {
               },
             )
           else if (g.guide < 0) ...[
-            Row(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 8,
               children: [
-                Expanded(child: Text(g.name, style: title(28))),
+                Text(g.name, style: title(28)),
                 Text(
                   'Kedekatan ${g.bond}',
                   style: title(15).copyWith(color: muted),
@@ -449,11 +466,11 @@ class _HomeState extends State<Home> {
                       builder: (ctx) {
                         final obj = g.find(g.room['$i'] ?? '');
                         return Tooltip(
-                          message: obj == null ? slots[i] : items[obj.item],
+                          message: obj == null ? slots[i] : obj.label,
                           child: InkWell(
                             onTap: () => obj == null
                                 ? go(2)
-                                : read(context, g, obj.trip, go),
+                                : inspectFind(context, g, obj, go),
                             child: Column(
                               children: [
                                 Container(
@@ -467,7 +484,11 @@ class _HomeState extends State<Home> {
                                     border: Border.all(
                                       color: obj == null ? line : tide,
                                     ),
-                                    color: obj == null ? paper : mist,
+                                    color: obj == null
+                                        ? paper
+                                        : Theme.of(ctx)
+                                              .colorScheme
+                                              .primaryContainer,
                                   ),
                                   child: obj == null
                                       ? const Icon(
@@ -475,7 +496,7 @@ class _HomeState extends State<Home> {
                                           color: muted,
                                           size: 19,
                                         )
-                                      : Toy(obj.item),
+                                      : keepsakeArt(obj),
                                 ),
                                 const SizedBox(height: 3),
                                 Text(

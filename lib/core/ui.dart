@@ -4,20 +4,23 @@ import 'package:material_ui/material_ui.dart';
 import 'pixels.dart';
 import 'catalog.dart';
 import 'game.dart';
+import 'palette.dart';
 
-const paper = Color(0xffe7ecf0),
+const paper = frost,
+    panel = Color(0xfffbfcfd),
     milk = Color(0xffffffff),
-    accent = Color(0xff006d76),
-    tide = Color(0xff0ba89d),
-    mint = Color(0xff71f5df),
-    mist = Color(0xffdcf4f1),
-    sky = Color(0xffd0e1e9),
-    char = Color(0xff2b3c4c),
-    line = Color(0xffc2cfd7),
-    sun = Color(0xffffda73),
-    red = Color(0xffb32e4a),
-    muted = Color(0xff506475);
-const corners = BorderRadius.all(Radius.circular(5));
+    accent = Color(0xff36545c),
+    tide = Color(0xff46877e),
+    mint = Color(0xff55f3cf),
+    mist = Color(0xffd8eeeb),
+    sky = Color(0xffe1e5ea),
+    char = graphite,
+    line = Color(0xffb9c0c9),
+    sun = Color(0xffffcd55),
+    red = Color(0xffad2044),
+    muted = Color(0xff505761);
+const corners = BorderRadius.all(Radius.circular(18));
+const capsule = BorderRadius.all(Radius.circular(40));
 const pad = EdgeInsets.all(16),
     gap = SizedBox(height: 14),
     small = SizedBox(height: 7);
@@ -30,25 +33,30 @@ TextStyle title([double size = 25]) => TextStyle(
   height: 1.19,
 );
 const bold = TextStyle(fontWeight: FontWeight.w700, color: char);
-ThemeData theme() => ThemeData(
+ThemeData theme([Daylight light = Daylight.morning]) => ThemeData(
   useMaterial3: true,
   fontFamily: 'Quicksand',
-  scaffoldBackgroundColor: paper,
+  scaffoldBackgroundColor: Color(light.page),
   splashFactory: NoSplash.splashFactory,
   dividerColor: line,
   cupertinoOverrideTheme: const ios.CupertinoThemeData(
     primaryColor: accent,
     brightness: Brightness.light,
   ),
-  colorScheme: const ColorScheme.light(
-    primary: accent,
-    secondary: tide,
-    surface: milk,
+  colorScheme: ColorScheme.light(
+    primary: Color(light.primary),
+    secondary: Color(light.secondary),
+    tertiary: Color(light.ink),
+    onTertiary: Color(light.neon),
+    tertiaryContainer: Color(light.highlight),
+    surface: panel,
+    onPrimary: paper,
+    onSecondary: paper,
     onSurface: char,
     onSurfaceVariant: muted,
     outline: line,
     outlineVariant: line,
-    primaryContainer: mist,
+    primaryContainer: Color(light.page),
     secondaryContainer: sky,
     error: red,
   ),
@@ -97,7 +105,7 @@ ThemeData theme() => ThemeData(
   ),
   inputDecorationTheme: InputDecorationTheme(
     filled: true,
-    fillColor: milk,
+    fillColor: panel,
     labelStyle: const TextStyle(color: muted),
     prefixIconColor: accent,
     border: OutlineInputBorder(
@@ -112,7 +120,12 @@ ThemeData theme() => ThemeData(
 );
 
 class CardBox extends StatelessWidget {
-  const CardBox(this.child, {this.color = milk, super.key, this.padding = pad});
+  const CardBox(
+    this.child, {
+    this.color = panel,
+    super.key,
+    this.padding = pad,
+  });
   final Widget child;
   final Color color;
   final EdgeInsets padding;
@@ -128,7 +141,7 @@ class CardBox extends StatelessWidget {
         BoxShadow(
           offset: Offset(0, 4),
           blurRadius: 14,
-          color: Color(0x10163744),
+          color: Color(0x1114382d),
         ),
       ],
     ),
@@ -142,24 +155,29 @@ class ActionBtn extends StatelessWidget {
     this.action, {
     super.key,
     this.alt = false,
+    this.icon,
   });
   final String text;
   final VoidCallback? action;
   final bool alt;
+  final IconData? icon;
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(
-      borderRadius: corners,
+      borderRadius: capsule,
       gradient: action == null || alt
           ? null
-          : const LinearGradient(
-              colors: [Color(0xff087c79), Color(0xff146683)],
+          : LinearGradient(
+              colors: [
+                Theme.of(context).colorScheme.secondary,
+                Theme.of(context).colorScheme.primary,
+              ],
             ),
       boxShadow: alt || action == null
           ? null
           : const [
               BoxShadow(
-                color: Color(0x2304515b),
+                color: Color(0x3525282e),
                 blurRadius: 9,
                 offset: Offset(0, 3),
               ),
@@ -171,14 +189,28 @@ class ActionBtn extends StatelessWidget {
         onPressed: action,
         style: FilledButton.styleFrom(
           minimumSize: const Size(0, 48),
-          side: alt ? const BorderSide(color: Color(0xff80adb2)) : null,
-          backgroundColor: alt ? const Color(0xbfffffff) : Colors.transparent,
-          foregroundColor: alt ? accent : milk,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-          shape: const RoundedRectangleBorder(borderRadius: corners),
-          textStyle: title(16),
+          side: alt
+              ? const BorderSide(color: titanium)
+              : BorderSide(
+                  color: Theme.of(context).colorScheme.onTertiary,
+                  width: 1.2,
+                ),
+          backgroundColor: alt ? panel : Colors.transparent,
+          foregroundColor: alt ? Theme.of(context).colorScheme.primary : milk,
+          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 11),
+          shape: const RoundedRectangleBorder(borderRadius: capsule),
+          textStyle: title(alt ? 14 : 16),
         ),
-        child: Text(text, textAlign: TextAlign.center),
+        child: icon == null
+            ? Text(text, textAlign: TextAlign.center)
+            : Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, size: 19),
+                  const SizedBox(width: 6),
+                  Flexible(child: Text(text, textAlign: TextAlign.center)),
+                ],
+              ),
       ),
     ),
   );
@@ -195,17 +227,6 @@ Widget heading(String text, {String? sub, Widget? end}) => Padding(
             child: Text(text, style: title(26), textAlign: TextAlign.center),
           ),
           ?end,
-        ],
-      ),
-      const SizedBox(height: 8),
-      const Row(
-        children: [
-          Expanded(child: Divider(height: 1)),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8),
-            child: Icon(Icons.diamond_outlined, size: 14, color: accent),
-          ),
-          Expanded(child: Divider(height: 1)),
         ],
       ),
       if (sub != null) ...[
@@ -240,9 +261,8 @@ class Segments extends StatelessWidget {
   final ValueChanged<int> select;
   @override
   Widget build(BuildContext context) => Container(
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: line)),
-    ),
+    padding: const EdgeInsets.all(4),
+    decoration: const BoxDecoration(color: panel, borderRadius: capsule),
     child: Row(
       children: [
         for (final (i, name) in names.indexed)
@@ -262,14 +282,10 @@ class Segments extends StatelessWidget {
                     horizontal: 3,
                   ),
                   alignment: Alignment.center,
-                  constraints: const BoxConstraints(minHeight: 40),
+                  constraints: const BoxConstraints(minHeight: 48),
                   decoration: BoxDecoration(
-                    border: Border(
-                      bottom: BorderSide(
-                        color: i == current ? accent : Colors.transparent,
-                        width: 3,
-                      ),
-                    ),
+                    color: i == current ? mist : Colors.transparent,
+                    borderRadius: capsule,
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -316,7 +332,7 @@ Future<void> sheet(BuildContext context, List<Widget> children) =>
       useSafeArea: true,
       backgroundColor: paper,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(7)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
       ),
       builder: (ctx) => SafeArea(
         child: SingleChildScrollView(
@@ -364,7 +380,9 @@ Widget section(String text, {Widget? end}) => Builder(
   builder: (ctx) {
     final caption = Text(
       text.toUpperCase(),
-      style: title(13).copyWith(letterSpacing: 1.6, color: muted),
+      style: title(
+        13,
+      ).copyWith(letterSpacing: 1.5, color: Theme.of(ctx).colorScheme.primary),
     );
     if (end == null) return caption;
     if (MediaQuery.textScalerOf(ctx).scale(14) > 17) {
@@ -390,41 +408,53 @@ Widget meter(int value, int total) => Row(
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 1),
           height: 4,
-          color: i < value ? tide : line,
+          decoration: BoxDecoration(
+            color: i < value ? accent : line,
+            borderRadius: capsule,
+          ),
         ),
       ),
   ],
 );
 
 /// A single translucent sheet overlaps the scene, keeping controls legible.
-Widget inset(List<Widget> children) => Padding(
-  padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-  child: Transform.translate(
-    offset: const Offset(0, -14),
-    child: Container(
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [Color(0xfaffffff), Color(0xeaf3f7f9)],
-        ),
-        border: Border.all(color: milk, width: 1.5),
-        borderRadius: corners,
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x2326374b),
-            blurRadius: 14,
-            offset: Offset(0, 4),
+Widget inset(List<Widget> children) => Builder(
+  builder: (context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+      child: Transform.translate(
+        offset: const Offset(0, -22),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                const Color(0xfcffffff),
+                frost,
+                Color.lerp(silver, scheme.primaryContainer, .66)!,
+              ],
+            ),
+            border: Border.all(color: milk, width: 1.3),
+            borderRadius: const BorderRadius.all(Radius.circular(26)),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x3525282e),
+                blurRadius: 22,
+                offset: Offset(0, 8),
+              ),
+            ],
           ),
-        ],
+          padding: const EdgeInsets.fromLTRB(18, 17, 18, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: children,
+          ),
+        ),
       ),
-      padding: const EdgeInsets.fromLTRB(18, 17, 18, 18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: children,
-      ),
-    ),
-  ),
+    );
+  },
 );
 
 Widget hudButton(String tooltip, IconData icon, VoidCallback action) =>
@@ -432,10 +462,10 @@ Widget hudButton(String tooltip, IconData icon, VoidCallback action) =>
       tooltip: tooltip,
       onPressed: action,
       style: IconButton.styleFrom(
-        backgroundColor: const Color(0xc62c4053),
+        backgroundColor: const Color(0xe325282e),
         foregroundColor: milk,
-        side: const BorderSide(color: Color(0xbbffffff)),
-        minimumSize: const Size(44, 44),
+        side: const BorderSide(color: Color(0x99ffffff)),
+        minimumSize: const Size(48, 48),
       ),
       icon: Icon(icon, size: 22),
     );
@@ -545,6 +575,16 @@ void showHelp(BuildContext context) => sheet(context, [
   const Text('Jalan bersama', style: bold),
   const Text(
     'Pilih area dan mulai berjalan. Setiap $stepsPerFind langkah memberi satu temuan, maksimal tiga. Jeda untuk berhenti menghitung. Pilih Pulang untuk menyimpan cerita. Dari rumah, cukup buka sampai tiga petak. Semua koleksi bisa ditemukan tanpa sensor.',
+  ),
+  gap,
+  const Text('Rekam rute GPS', style: bold),
+  const Text(
+    'Di Jalan bersama, pilih GPS lalu Mulai rekam. Selesai membuka ringkasan. Simpan ke Jurnal meski belum ada temuan.',
+  ),
+  gap,
+  const Text('Scan Benda', style: bold),
+  const Text(
+    'Berhenti di tempat aman. Potret satu benda, rapikan potongan dan beri nama. Bawa pulang untuk menyimpannya di Tas.',
   ),
   gap,
   ActionBtn('Mengerti', () => Navigator.pop(context)),
