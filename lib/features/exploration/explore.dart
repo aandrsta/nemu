@@ -256,9 +256,34 @@ class _ExploreState extends State<Explore> {
           ] else ...[
             meter(count, 6),
             gap,
-            ActionBtn('Jelajah dari rumah', () => g.start(area)),
-            const SizedBox(height: 10),
-            ActionBtn('Jalan bersama', startWalk, alt: true),
+            ActionBtn(
+              'Jelajah dari rumah',
+              () => g.start(area),
+              icon: Icons.cottage_outlined,
+            ),
+            small,
+            Builder(
+              builder: (ctx) {
+                final walk = ActionBtn(
+                  'Jalan bersama',
+                  startWalk,
+                  alt: true,
+                  icon: Icons.directions_walk,
+                );
+                if (g.guide >= 0) return walk;
+                if (MediaQuery.sizeOf(ctx).width < 350 ||
+                    MediaQuery.textScalerOf(ctx).scale(16) > 17) {
+                  return Column(children: [walk, small, scanButton()]);
+                }
+                return Row(
+                  children: [
+                    Expanded(flex: 11, child: walk),
+                    const SizedBox(width: 8),
+                    Expanded(flex: 10, child: scanButton()),
+                  ],
+                );
+              },
+            ),
             small,
             const Text(
               'Satu temuan tiap $stepsPerFind langkah saat berjalan.',

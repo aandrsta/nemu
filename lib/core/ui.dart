@@ -150,7 +150,13 @@ class CardBox extends StatelessWidget {
 }
 
 class ActionBtn extends StatelessWidget {
-  const ActionBtn(this.text, this.action, {super.key, this.alt = false});
+  const ActionBtn(
+    this.text,
+    this.action, {
+    super.key,
+    this.alt = false,
+    this.icon,
+  });
   final String text;
   final VoidCallback? action;
   final bool alt;
